@@ -1,0 +1,6 @@
+#wereld h2{font-size:20px}
+#wereld>*{max-width:660px;margin-inline:auto}
+#wereld form{display:grid;gap:10px;padding:14px 0 20px}
+#feiten div{padding:12px 0;border-top:1px solid var(--line)}
+#feiten small,#wereld>p{color:var(--soft);font-size:15px}
+#feiten p{font-size:16px}

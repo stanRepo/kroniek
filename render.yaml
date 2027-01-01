@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: kroniek
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: INVITE_CODE
+        sync: false
+      - key: DM_DAILY_TURNS
+        value: "200"

@@ -1,0 +1,18 @@
+name: Taak
+description: Een afgebakend stuk werk dat één client zelfstandig kan doen
+body:
+  - type: input
+    id: gebied
+    attributes: { label: Gebied, description: "Een of meer namen uit areas.json, zo weinig mogelijk", placeholder: "wereld" }
+    validations: { required: true }
+  - type: textarea
+    id: doel
+    attributes: { label: Doel, description: "Wat kan een speler of bouwer straks wat nu niet kan?" }
+    validations: { required: true }
+  - type: textarea
+    id: klaar
+    attributes: { label: Klaar als, description: Controleerbare punten }
+    validations: { required: true }
+  - type: input
+    id: wacht
+    attributes: { label: Wacht op, placeholder: "#12" }

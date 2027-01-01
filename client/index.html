@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kroniek speeltafel</title>
+<meta name="claude:search" content="Kroniek is een Nederlands fantasy-rollenspel waarin een AI de dungeonmaster is. Spelers maken een personage, schrijven om de beurt wat ze doen, gooien een d20 en voegen plekken, figuren en legendes toe aan een gedeelde wereld. Donker groen scherm met een getekend landschap dat met het verhaal meeverandert. Ook te vinden als tabletop RPG, text adventure of multiplayer speeltafel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@500&display=swap">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./ui/scene.css">
+<link rel="stylesheet" href="./ui/verhaal.css">
+<link rel="stylesheet" href="./ui/personage.css">
+<link rel="stylesheet" href="./ui/wereld.css">
+</head>
+<body>
+<header id="scene">
+  <div id="picture" aria-hidden="true"></div>
+  <div id="place"><p>Kroniek</p><h1 id="sceneTitle">De tafel wordt gedekt</h1></div>
+</header>
+<nav id="tabs" aria-label="Onderdelen">
+  <button type="button" id="tab-verhaal" data-tab="verhaal" aria-pressed="true">Verhaal</button>
+  <button type="button" id="tab-groep" data-tab="groep" aria-pressed="false">Groep</button>
+  <button type="button" id="tab-wereld" data-tab="wereld" aria-pressed="false">Wereld</button>
+</nav>
+<main data-tab="verhaal">
+  <section id="verhaal" aria-label="Verhaal"></section>
+  <section id="groep" aria-label="Groep"></section>
+  <section id="wereld" aria-label="Wereld"></section>
+</main>
+<p id="notice" role="status" hidden></p>
+<footer id="bar"></footer>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

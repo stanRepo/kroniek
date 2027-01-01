@@ -1,0 +1,21 @@
+# Geeft de gebieden van een issue vrij zodra de pull request dicht is.
+name: vrijgeven
+on:
+  pull_request:
+    types: [closed]
+permissions:
+  contents: write
+jobs:
+  sloten:
+    if: startsWith(github.head_ref, 'issue/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - env:
+          BRANCH: ${{ github.head_ref }}
+          MERGED: ${{ github.event.pull_request.merged }}
+        run: |
+          n="${BRANCH#issue/}"
+          case "$n" in ''|*[!0-9]*) exit 0;; esac
+          if [ "$MERGED" = true ]; then node scripts/work.mjs release "$n" --drop; else node scripts/work.mjs release "$n"; fi

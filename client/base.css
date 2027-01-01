@@ -1,0 +1,26 @@
+:root{color-scheme:dark;--bg:#10231f;--deep:#0a1815;--raise:#1b3730;--line:#33564c;--ink:#eef3ea;--soft:#abc2b5;--hot:#ff7d5c;--moss:#a9c96a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",Candara,sans-serif;display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr);overflow:hidden}
+h1,h2,h3,p{margin:0}
+h2,h3{font-weight:700;line-height:1.2}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:6px;padding:8px 16px;background:var(--raise);cursor:pointer}
+button.go{white-space:nowrap;background:var(--hot);color:#2a0c04;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+input,textarea,select{width:100%;min-height:44px;padding:10px 12px;background:var(--deep);border:1px solid var(--line);border-radius:6px}
+textarea{resize:none}
+label{display:block;color:var(--soft);font-size:15px}
+:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+[hidden]{display:none!important}
+#tabs{display:flex;background:var(--deep)}
+#tabs button{flex:1;background:none;border-radius:0;color:var(--soft);border-bottom:3px solid transparent}
+#tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--hot);font-weight:700}
+#scene{grid-row:1}#tabs{grid-row:2}main{grid-row:3}#notice{grid-row:4}#bar{grid-row:5}
+main{overflow:hidden;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+main>section{overflow-y:auto;padding:20px max(16px,4vw);overflow-wrap:anywhere}
+main>section:not(:focus-within){scroll-behavior:smooth}
+@media(max-width:959px){main[data-tab=verhaal]>:not(#verhaal),main[data-tab=groep]>:not(#groep),main[data-tab=wereld]>:not(#wereld){display:none}body:has(main:not([data-tab=verhaal])) #bar:has(#act){display:none}}
+#notice{padding:10px max(16px,4vw);background:var(--hot);color:#2a0c04;font-weight:500}
+@media(min-width:960px){#tabs{display:none}main{grid-template:minmax(0,1fr)/270px minmax(0,1fr) 300px}#groep{order:-1}#groep,#wereld{background:var(--deep)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

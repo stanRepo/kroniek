@@ -1,0 +1,14 @@
+{
+  "regels": { "paths": ["shared/rules/"], "about": "Dobbelstenen, rollen, eigenschappen" },
+  "engine": { "paths": ["shared/engine/"], "about": "Toestand, events, intenties, beurtverloop" },
+  "dungeonmaster": { "paths": ["shared/dm/", "server/dm/"], "about": "Prompt, antwoord ontleden, Claude en proef-DM" },
+  "server": { "paths": ["server/"], "about": "HTTP, sockets, tafels, instellingen" },
+  "opslag": { "paths": ["server/storage/"], "about": "Bewaren van tafels" },
+  "transport": { "paths": ["client/transports/"], "about": "Verbinding van client met server of testsite" },
+  "schil": { "paths": ["client/"], "about": "Paginaopbouw, tabs, basisstijl, dom-hulpjes" },
+  "verhaal": { "paths": ["client/ui/verhaal."], "about": "Verhaallog en invoer van zetten" },
+  "personage": { "paths": ["client/ui/personage."], "about": "Groep en personage maken" },
+  "wereld": { "paths": ["client/ui/wereld."], "about": "Wereldkennis en bijdragen" },
+  "scene": { "paths": ["client/ui/scene."], "about": "Getekend landschap" },
+  "werkwijze": { "paths": ["scripts/", "docs/", ".github/", ""], "about": "Tooling, CI, documentatie, bestanden in de hoofdmap" }
+}

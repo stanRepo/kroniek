@@ -1,0 +1,18 @@
+import { createServer } from 'node:http';
+import { createDm } from './dm/index.js';
+import { attachSockets } from './socket.js';
+import { serveStatic } from './static.js';
+import { fileStorage } from './storage/files.js';
+import { createTables } from './tables.js';
+
+export function createApp(config, { storage = fileStorage(config.dataDir), dm = createDm(config) } = {}) {
+  const tables = createTables({ storage, dm, maxTables: config.maxTables });
+  const http = createServer((req, res) => {
+    const { pathname } = new URL(req.url, 'http://x');
+    if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
+    if (pathname === '/health') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ok: true, dm: dm.mode }));
+    serveStatic(pathname, res);
+  });
+  const wss = attachSockets(http, { tables, config });
+  return { http, wss, dm };
+}
