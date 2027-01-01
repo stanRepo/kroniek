@@ -14,6 +14,21 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Het spel begint één dag voor de inval. Personages weten uit het nieuws dat er iets gaat gebeuren.
 - Op die dag legt elke speler met de beschikbare prompts de basis van zijn verhaal. De vraag is: wat zou jij doen als je alles kon doen om je zo goed mogelijk voor te bereiden?
 
+**Verloop van de campagne**
+
+| Fase | Hoe de wereld voelt | Gaat verder als |
+|---|---|---|
+| 0. De laatste dag | nieuws, geruchten, hamsteren | de dag voorbij is |
+| 1. De inval | chaos, vluchten, niemand heeft de leiding | de regering is gevallen |
+| 2. De bezetting | papieren, avondklok, verklikkers | het verzet of de bezetter duidelijk sterker wordt |
+| 3. De strijd om macht | facties, zuiveringen, deals, opstand | iemand de macht echt in handen heeft |
+| 4. De nieuwe orde | wie regeert, bepaalt de regels | die orde wordt omvergeworpen, dan terug naar fase 3 |
+
+- De meters van de wereld bepalen wanneer een fase omslaat. Spelers hoeven niet op elkaar te wachten.
+- Eigen quests lopen door. Een nieuwe fase verandert de omstandigheden.
+- Een dag van tevoren zijn er tekenen dat een fase gaat omslaan.
+- Het spel stopt nooit vanzelf. Een campagne eindigt als de groep dat samen besluit, met een slotverhaal per personage.
+
 **Personage**
 - Er zijn geen klassen of achtergronden om uit te kiezen.
 - De keuzes van de speler bepalen zijn talenten en passieve punten, en geven hem nieuwe vaardigheden.
@@ -86,6 +101,7 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 | Machthebber | regels maken voor iedereen in zijn gebied | geheimen, want zijn eigen mensen praten |
 | Hoofdrolspeler | het verloop van de oorlog sturen | privébewegingen, want alles staat in het nieuws |
 
+- Elke speler begint als burger.
 - Macht groeit alleen. Een speler kan niet vrijwillig terug naar een lagere trede.
 - Hij raakt zijn macht pas kwijt als iemand haar afneemt door hem te doden.
 - Een hogere trede is een aanbod na een grote quest. Een speler mag weigeren en wordt dan beter in de trede die hij heeft.
@@ -123,6 +139,7 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 
 **Vrij voor de AI**
 - Personages, plekken, geruchten, quests en complicaties, zolang ze kloppen met het bovenstaande.
+- Leiders staan pas op vanaf fase 2, machthebbers vanaf fase 3.
 - Invloed groeit met volbrachte quests. Eén prompt beslist nooit de oorlog.
 
 **Hoe we zware gebeurtenissen vertellen**
@@ -133,8 +150,6 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 ## Nog te bepalen
 
 - Hoeveel prompts de voorbereidingsdag telt
-- De hoofdstukken na de inval
-- Hoe de lineaire verhaallijnen van spelers in elkaar grijpen
 - Hoeveel punten een speler krijgt, hoe ze terugkomen en hoeveel elke AI-interactie kost
 - Welke talenten, passieve punten en vaardigheden er zijn, en hoe keuzes daarnaar vertalen
 - Voedsel, water, verwondingen, ziekte en straling
@@ -146,4 +161,3 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 - Of een speler merkt dat hij wordt bespioneerd
 - Wat spelers zelf aan de wereld mogen toevoegen
 - Of de basisregels van D&D (SRD) als fundament dienen; licentie eerst controleren
-- Wanneer een campagne eindigt
