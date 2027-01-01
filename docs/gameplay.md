@@ -6,8 +6,17 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 
 **Campagne**
 - Een vriendengroep speelt weken tot maanden in één eigen, gedeelde wereld.
-- De groep kiest aan het begin een scenario. Voorlopig is er één: de Derde Wereldoorlog is uitgebroken en de samenleving stort in.
+- De groep kiest aan het begin een scenario. Voorlopig is er één, zie Scenario.
 - De wereld is realistisch. Geen magie, mutaties of andere bovennatuurlijke zaken.
+
+**Scenario**
+- De Derde Wereldoorlog. Rusland valt Nederland binnen en de regering wordt omvergeworpen. Niemand is te vertrouwen.
+- Het spel begint één dag voor de inval.
+- Op die dag legt elke speler met de beschikbare prompts de basis van zijn verhaal. De vraag is: wat zou jij doen als je alles kon doen om je zo goed mogelijk voor te bereiden?
+
+**Personage**
+- Er zijn geen klassen of achtergronden om uit te kiezen.
+- De keuzes van de speler bepalen zijn talenten en passieve punten, en geven hem nieuwe vaardigheden.
 
 **Ieder een eigen verhaal**
 - Elke speler heeft een eigen verhaallijn en eigen quests, en speelt op eigen tempo.
@@ -45,15 +54,16 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 
 **Regels**
 - Diepe regels met d20, initiatief en condities. De code bewaakt regels en worpen, de AI verzint het verhaal.
-- Achtergronden in plaats van fantasyklassen, zoals hospik, monteur, soldaat of smokkelaar.
 - Uitrusting en schaarste wegen zwaarder dan levels.
 
 ## Nog te bepalen
 
-- Waar het verhaal zich afspeelt
+- Of het personage weet dat de inval komt
+- Hoeveel prompts de voorbereidingsdag telt
+- De hoofdstukken na de inval
 - Hoe de lineaire verhaallijnen van spelers in elkaar grijpen
 - Hoeveel punten een speler krijgt, hoe ze terugkomen en hoeveel elke AI-interactie kost
-- Eigenschappen, vaardigheden en achtergronden
+- Welke talenten, passieve punten en vaardigheden er zijn, en hoe keuzes daarnaar vertalen
 - Voedsel, water, verwondingen, ziekte en straling
 - Of spelers elkaar kunnen bestelen of aanvallen
 - Wat spelers zelf aan de wereld mogen toevoegen
