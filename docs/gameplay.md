@@ -70,6 +70,10 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Diepe regels met d20, initiatief en condities. De code bewaakt regels en worpen, de AI verzint het verhaal.
 - Uitrusting en schaarste wegen zwaarder dan levels.
 
+**Kennis**
+- Elke speler heeft een kennisdossier over de wereld zoals hij die heeft beleefd. Niet elke speler heeft dus dezelfde kennis.
+- De meters van de wereld zijn alleen zichtbaar voor spelers op wie ze van toepassing zijn.
+
 **Invloed en inhoud**
 - Spelers kunnen hun invloed heel ver oprekken, tot en met een hoofdrol in de oorlog.
 - Alle personages zijn fictief.
@@ -107,6 +111,9 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 - De ultieme valuta voor het doden van een ander personage: wat het is, hoe je eraan komt en hoeveel het kost
 - Of spelers elkaar mogen bestelen, aanvallen en aangeven zonder die prijs
 - Of spelers elkaars windoel zien
+- Hoe kennis tussen spelers wordt gedeeld, en of die vals kan zijn
+- Welke meter voor wie zichtbaar is
+- Of spelers zelf voor de bezetter kunnen werken of misdaden kunnen plegen
 - Wat spelers zelf aan de wereld mogen toevoegen
 - Of de basisregels van D&D (SRD) als fundament dienen; licentie eerst controleren
 - Wanneer een campagne eindigt
