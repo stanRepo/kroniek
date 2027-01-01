@@ -17,7 +17,7 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 **Begin van het spel**
 1. De speler drukt op start.
 2. Er verschijnt een interview. De interviewer legt de basisprincipes uit van de wereld van dag 0. Het gaat over de wereld, niet over de game.
-3. De interviewer stelt de basisvragen aan de speler.
+3. De interviewer stelt de basisvragen aan de speler. De laatste vraag is: "Hoe ver zou je gaan om te krijgen wat je wilt?"
 4. De speler wordt wakker. Het interview was een droom.
 5. Dag 0 begint, met een eerste quest.
 
@@ -174,7 +174,8 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 ## Nog te bepalen
 
 - Hoeveel prompts de voorbereidingsdag telt
-- Wie de interviewer is, welke vragen hij stelt en wat de antwoorden doen
+- Wie de interviewer is, of hij terugkomt, welke andere vragen hij stelt en wat de antwoorden doen
+- Wanneer de speler zijn windoel kiest
 - Wat de eerste quest is
 - Hoeveel punten een speler krijgt, hoe ze terugkomen en hoeveel elke AI-interactie kost
 - Welke talenten, passieve punten en vaardigheden er zijn, en hoe keuzes daarnaar vertalen
