@@ -74,6 +74,11 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Elke speler heeft een kennisdossier over de wereld zoals hij die heeft beleefd. Niet elke speler heeft dus dezelfde kennis.
 - De meters van de wereld zijn alleen zichtbaar voor spelers op wie ze van toepassing zijn.
 
+**Leiders en hun mensen**
+- Als leider heeft een speler macht over npc's uit zijn eigen verhaal, zoals soldaten, verzetsstrijders of mensen die hij onderdrukt. Een speler kan dus zelf onderdrukker zijn.
+- Die npc's kunnen handige spullen verzamelen.
+- Ze kunnen ook informatie verzamelen: waar andere spelers zijn, wat ze doen en wat er in de wereld gebeurt.
+
 **Invloed en inhoud**
 - Spelers kunnen hun invloed heel ver oprekken, tot en met een hoofdrol in de oorlog.
 - Alle personages zijn fictief.
@@ -113,7 +118,8 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 - Of spelers elkaars windoel zien
 - Hoe kennis tussen spelers wordt gedeeld, en of die vals kan zijn
 - Welke meter voor wie zichtbaar is
-- Of spelers zelf voor de bezetter kunnen werken of misdaden kunnen plegen
+- Hoeveel npc's een leider heeft, hoe trouw ze zijn en wat een opdracht kost
+- Of een speler merkt dat hij wordt bespioneerd
 - Wat spelers zelf aan de wereld mogen toevoegen
 - Of de basisregels van D&D (SRD) als fundament dienen; licentie eerst controleren
 - Wanneer een campagne eindigt
