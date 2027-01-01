@@ -70,6 +70,32 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Diepe regels met d20, initiatief en condities. De code bewaakt regels en worpen, de AI verzint het verhaal.
 - Uitrusting en schaarste wegen zwaarder dan levels.
 
+**Invloed en inhoud**
+- Spelers kunnen hun invloed heel ver oprekken, tot en met een hoofdrol in de oorlog.
+- Alle personages zijn fictief.
+- Uitbuiting, oorlogsmisdaden en misdaden tegen de menselijkheid komen in het verhaal voor, altijd fictief.
+
+## Voorlopige kaders
+
+Voorstel waarop we voortbouwen. Kan nog veranderen.
+
+**Staat vast in het scenario**
+- De inval komt en de regering valt, wat spelers op dag 0 ook doen.
+- Wat in het echt niet kan, kan hier ook niet. Wat gebeurd is, blijft gebeurd.
+
+**Beweegt mee, de code houdt het bij**
+- Grip van de bezetter, kracht van het verzet, voorraden en onderling vertrouwen.
+- De standen bepalen wat er mogelijk is. Elke dag gebeurt er iets in de wereld dat erbij past, ook als niemand speelt.
+
+**Vrij voor de AI**
+- Personages, plekken, geruchten, quests en complicaties, zolang ze kloppen met het bovenstaande.
+- Invloed groeit met volbrachte quests. Eén prompt beslist nooit de oorlog.
+
+**Hoe we zware gebeurtenissen vertellen**
+- Het verhaal toont wat ze met mensen doen: getuigen, sporen, gevolgen. Het verheerlijkt ze niet en zwelgt niet in details.
+- Seksueel geweld wordt niet uitgespeeld of beschreven. Geen seksuele inhoud met minderjarigen, in geen enkele vorm.
+- Geen bruikbare instructies voor wapens, explosieven of andere aanslagen.
+
 ## Nog te bepalen
 
 - Hoeveel prompts de voorbereidingsdag telt
