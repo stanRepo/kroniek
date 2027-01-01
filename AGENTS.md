@@ -8,7 +8,7 @@ Voor elke AI-client en elke mens. Meerdere clients werken tegelijk aan deze repo
 2. `npm run work claim <nr> <gebied> --agent <jouw naam>` zet het issue vast en maakt een eigen werkmap in `.worktrees/issue-<nr>`. Het gebied staat in het issue.
 3. Werk alleen in die werkmap. Niet in de hoofdmap, en nooit rechtstreeks op `main`.
 4. Commit klein. Heb je een bestand uit een ander gebied nodig: `npm run work extend <gebied>`.
-5. `npm run work finish` haalt `main` binnen, controleert je gebied, draait de tests, pusht en opent een pull request.
+5. `npm run work finish` haalt `main` binnen, controleert je gebied, draait de tests, pusht en opent een pull request. Merge die met squash zodra de controles groen zijn, als dat niet vanzelf gebeurt.
 6. Stop je ermee? `npm run work release <nr>`. Je branch blijft op GitHub staan, de gebieden komen vrij.
 
 Wordt je claim geweigerd, kies dan een ander issue. Omzeil een slot niet, en geef alleen je eigen issue vrij. Lijkt een slot verlaten, vraag het aan de eigenaar van de repo.

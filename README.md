@@ -16,7 +16,7 @@ Open http://localhost:3000. Open een tweede browser voor een tweede speler. Zond
 ## Repo inrichten
 
 1. Maak een lege repo op GitHub en push deze map naar `main`.
-2. Draai `gh auth login` en daarna `./scripts/github-inrichten.sh`. Dat maakt labels, de eerste issues en de bescherming van `main`.
+2. Draai eenmalig, als eigenaar, `gh auth login` en daarna `./scripts/github-inrichten.sh`. Dat maakt labels, de eerste issues en de bescherming van `main`.
 
 ## Gameserver online zetten
 
