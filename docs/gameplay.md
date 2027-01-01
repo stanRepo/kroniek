@@ -11,7 +11,7 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 
 **Scenario**
 - De Derde Wereldoorlog. Rusland valt Nederland binnen en de regering wordt omvergeworpen. Niemand is te vertrouwen.
-- Het spel begint één dag voor de inval.
+- Het spel begint één dag voor de inval. Personages weten uit het nieuws dat er iets gaat gebeuren.
 - Op die dag legt elke speler met de beschikbare prompts de basis van zijn verhaal. De vraag is: wat zou jij doen als je alles kon doen om je zo goed mogelijk voor te bereiden?
 
 **Personage**
@@ -31,6 +31,7 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 
 **Onderling vertrouwen**
 - Niemand is te vertrouwen. Dat geldt in principe ook voor de spelers onderling, omdat ieder zijn eigen doel heeft.
+- Een speler mag het personage van een ander doden, maar dat kost een ultieme valuta. Welke dat is, staat nog open.
 
 **Een personage weggeven**
 - Een speler kan zijn personage achterlaten en weggeven aan de spelwereld.
@@ -71,14 +72,14 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 
 ## Nog te bepalen
 
-- Of het personage weet dat de inval komt
 - Hoeveel prompts de voorbereidingsdag telt
 - De hoofdstukken na de inval
 - Hoe de lineaire verhaallijnen van spelers in elkaar grijpen
 - Hoeveel punten een speler krijgt, hoe ze terugkomen en hoeveel elke AI-interactie kost
 - Welke talenten, passieve punten en vaardigheden er zijn, en hoe keuzes daarnaar vertalen
 - Voedsel, water, verwondingen, ziekte en straling
-- Hoe ver spelers mogen gaan tegen elkaar: bestelen, aanvallen, doden
+- De ultieme valuta voor het doden van een ander personage: wat het is, hoe je eraan komt en hoeveel het kost
+- Of spelers elkaar mogen bestelen, aanvallen en aangeven zonder die prijs
 - Of spelers elkaars windoel zien
 - Wat spelers zelf aan de wereld mogen toevoegen
 - Of de basisregels van D&D (SRD) als fundament dienen; licentie eerst controleren
