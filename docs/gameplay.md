@@ -88,6 +88,16 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 
 - Macht groeit alleen. Een speler kan niet vrijwillig terug naar een lagere trede.
 - Hij raakt zijn macht pas kwijt als iemand haar afneemt door hem te doden.
+- Een hogere trede is een aanbod na een grote quest. Een speler mag weigeren en wordt dan beter in de trede die hij heeft.
+
+**Macht overnemen**
+- Wie een machtiger speler doodt, neemt diens trede en gebied over, met alle vijanden erbij. Een burger verliest daarmee zijn anonimiteit.
+- Npc's die uit angst of op bevel volgden blijven. Wie uit overtuiging volgde, wordt een vijand.
+- Voorraden en spullen gaan over als de doder erbij kan.
+- Van het kennisdossier krijgt hij alleen wat was opgeschreven of wat hij van de npc's hoort.
+- Talenten gaan niet over.
+- Doodt een npc de speler, dan valt de macht vrij en kan iedereen erom strijden.
+- Een weggegeven personage houdt zijn macht en wordt door de AI gespeeld. Andere spelers kunnen die macht afnemen.
 
 **Leiders en hun mensen**
 - Als leider heeft een speler macht over npc's uit zijn eigen verhaal, zoals soldaten, verzetsstrijders of mensen die hij onderdrukt. Een speler kan dus zelf onderdrukker zijn.
@@ -131,8 +141,6 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 - De ultieme valuta voor het doden van een ander personage: wat het is, hoe je eraan komt en hoeveel het kost
 - Of spelers elkaar mogen bestelen, aanvallen en aangeven zonder die prijs
 - Of spelers elkaars windoel zien
-- Wat iemand krijgt die een machtiger speler doodt
-- Of een speler een hogere trede mag weigeren
 - Welke meter voor wie zichtbaar is
 - Hoeveel npc's een leider heeft, hoe trouw ze zijn en wat een opdracht kost
 - Of een speler merkt dat hij wordt bespioneerd
