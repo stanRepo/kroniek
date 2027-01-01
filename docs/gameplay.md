@@ -12,7 +12,7 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 **Ieder een eigen verhaal**
 - Elke speler heeft een eigen verhaallijn en eigen quests, en speelt op eigen tempo.
 - Spelers kunnen aansluiten bij de quest van een ander en daarna weer hun eigen weg gaan.
-- Aansluiten vraagt een echte reis door de wereld, met afstand en gevaar.
+- De progressie is lineair. Er is geen kaart waarover spelers reizen.
 
 **Eén waarheid**
 - Wat een speler verandert, is voor iedereen veranderd.
@@ -26,6 +26,16 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Alleen interacties met de AI kosten punten. Elke speler heeft daar een beperkt aantal van.
 - Interactie met andere spelers is onbeperkt.
 - Andere stappen binnen een quest zijn ook onbeperkt.
+- Kost punten: een nieuwe quest of verhaalwending, een gesprek met een personage in de wereld, een vrij ingetypt idee.
+- Gratis: doorzoeken, pakken, repareren, bouwen, kiezen uit opties, gevechten, worpen, verzorging en alles met andere spelers.
+- De AI bedenkt een quest in één keer als compleet pakket. Daarna speelt de code hem uit.
+- Aansluiten bij de quest van een ander kost geen punten.
+- Voorraad is eindig. Wat leeg is, blijft leeg voor iedereen.
+
+**Dood**
+- Een personage kan definitief sterven, maar nooit door één slechte worp of terwijl de speler offline is.
+- Bij 0 leven is een personage stervende en kunnen medespelers het nog redden.
+- Daarna speelt de speler verder als een andere overlevende in dezelfde wereld. Spullen en schuilplaats blijven vindbaar.
 
 **Gevechten**
 - Alleen: direct doorspelen.
@@ -40,10 +50,9 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 
 ## Nog te bepalen
 
-- Waar de wereld zich afspeelt en hoe groot de kaart is
-- Hoeveel punten een speler krijgt, hoe ze terugkomen en wat een AI-interactie kost
-- Welke queststappen de code zelf afhandelt en welke de AI nodig hebben
-- Of een personage definitief kan sterven
+- Waar het verhaal zich afspeelt
+- Hoe de lineaire verhaallijnen van spelers in elkaar grijpen
+- Hoeveel punten een speler krijgt, hoe ze terugkomen en hoeveel elke AI-interactie kost
 - Eigenschappen, vaardigheden en achtergronden
 - Voedsel, water, verwondingen, ziekte en straling
 - Of spelers elkaar kunnen bestelen of aanvallen
