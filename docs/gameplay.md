@@ -38,6 +38,20 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Spelers kunnen aansluiten bij de quest van een ander en daarna weer hun eigen weg gaan.
 - De progressie is lineair. Er is geen kaart waarover spelers reizen.
 
+**Waar quests naartoe werken**
+- Naar meer macht, naar meer risico, naar invloed op andere spelers en naar verandering in het verloop van de oorlog.
+- Elke stap blijft klein en tastbaar. Het voelt niet als een grote sprong, maar de speler werkt wel toe naar grote invloed.
+
+**Hoe een quest verloopt**
+1. Aanleiding: uit het windoel, het dossier, een andere speler of de wereld. De speler kiest uit drie of typt zelf wat hij wil bereiken.
+2. Plan: wat weet je, wat is onzeker, wat kan het kosten. Je kiest wat je meeneemt en wie je vraagt.
+3. Uitvoering: drie tot zes scènes. Opties hangen af van talenten, spullen en kennis. Zelf iets typen kost een punt.
+4. Wending: een leugen, een verklikker of een speler met een tegengesteld doel.
+5. Afloop: gelukt, gelukt tegen een prijs, of mislukt. Mislukken brengt het verhaal ook verder.
+6. Gevolgen: talentpunten die passen bij de aanpak, nieuwe kennis, soms een aanbod voor een hogere trede. De meters bewegen en anderen vinden sporen.
+
+- Een speler die aansluit, speelt mee vanaf de scène waar de ander is, met eigen keuzes en zo nodig een geheime bedoeling.
+
 **Winnen**
 - Elke speler bepaalt zelf zijn windoel.
 - De enige overwinningen zijn volbrachte quests.
@@ -136,6 +150,9 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 **Beweegt mee, de code houdt het bij**
 - Grip van de bezetter, kracht van het verzet, voorraden en onderling vertrouwen.
 - De standen bepalen wat er mogelijk is. Elke dag gebeurt er iets in de wereld dat erbij past, ook als niemand speelt.
+
+**Lengte**
+- Een quest duurt ongeveer 15 tot 30 minuten speeltijd.
 
 **Vrij voor de AI**
 - Personages, plekken, geruchten, quests en complicaties, zolang ze kloppen met het bovenstaande.
