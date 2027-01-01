@@ -73,6 +73,21 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 **Kennis**
 - Elke speler heeft een kennisdossier over de wereld zoals hij die heeft beleefd. Niet elke speler heeft dus dezelfde kennis.
 - De meters van de wereld zijn alleen zichtbaar voor spelers op wie ze van toepassing zijn.
+- Een speler kan een stuk uit zijn dossier doorgeven en het vooraf veranderen. De ander ziet alleen van wie hij het heeft, niet dat eraan geknoeid is.
+- Alleen doorgegeven kennis levert nieuwe opties op. Wat spelers in de chat beweren niet.
+
+**Treden van macht**
+
+| Trede | Kan als enige | Raakt kwijt |
+|---|---|---|
+| Burger | opgaan in de massa (niet te volgen), anonieme tips geven, overal binnenkomen, ongemerkt van kant wisselen | |
+| Bekende | geruchten verspreiden die de buurt gelooft, gunsten vragen | anonimiteit |
+| Leider | npc's opdrachten geven | rondlopen zonder gevolgd te worden |
+| Machthebber | regels maken voor iedereen in zijn gebied | geheimen, want zijn eigen mensen praten |
+| Hoofdrolspeler | het verloop van de oorlog sturen | privébewegingen, want alles staat in het nieuws |
+
+- Macht groeit alleen. Een speler kan niet vrijwillig terug naar een lagere trede.
+- Hij raakt zijn macht pas kwijt als iemand haar afneemt door hem te doden.
 
 **Leiders en hun mensen**
 - Als leider heeft een speler macht over npc's uit zijn eigen verhaal, zoals soldaten, verzetsstrijders of mensen die hij onderdrukt. Een speler kan dus zelf onderdrukker zijn.
@@ -116,7 +131,8 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 - De ultieme valuta voor het doden van een ander personage: wat het is, hoe je eraan komt en hoeveel het kost
 - Of spelers elkaar mogen bestelen, aanvallen en aangeven zonder die prijs
 - Of spelers elkaars windoel zien
-- Hoe kennis tussen spelers wordt gedeeld, en of die vals kan zijn
+- Wat iemand krijgt die een machtiger speler doodt
+- Of een speler een hogere trede mag weigeren
 - Welke meter voor wie zichtbaar is
 - Hoeveel npc's een leider heeft, hoe trouw ze zijn en wat een opdracht kost
 - Of een speler merkt dat hij wordt bespioneerd
