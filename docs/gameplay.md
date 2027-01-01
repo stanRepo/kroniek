@@ -23,6 +23,19 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Spelers kunnen aansluiten bij de quest van een ander en daarna weer hun eigen weg gaan.
 - De progressie is lineair. Er is geen kaart waarover spelers reizen.
 
+**Winnen**
+- Elke speler bepaalt zelf zijn windoel.
+- De enige overwinningen zijn volbrachte quests.
+- Winnen beëindigt het spel nooit, en betekent nooit dat een ander verloren heeft.
+- Een overwinning kan een personage of zijn hoofdstuk afsluiten, maar dat hoeft niet.
+
+**Onderling vertrouwen**
+- Niemand is te vertrouwen. Dat geldt in principe ook voor de spelers onderling, omdat ieder zijn eigen doel heeft.
+
+**Een personage weggeven**
+- Een speler kan zijn personage achterlaten en weggeven aan de spelwereld.
+- Hij begint dan opnieuw met een ander personage, op dezelfde plek in de tijdlijn.
+
 **Eén waarheid**
 - Wat een speler verandert, is voor iedereen veranderd.
 - Spelers zien niet alles van elkaar. Ze merken het via radio, geruchten en sporen.
@@ -65,7 +78,8 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Hoeveel punten een speler krijgt, hoe ze terugkomen en hoeveel elke AI-interactie kost
 - Welke talenten, passieve punten en vaardigheden er zijn, en hoe keuzes daarnaar vertalen
 - Voedsel, water, verwondingen, ziekte en straling
-- Of spelers elkaar kunnen bestelen of aanvallen
+- Hoe ver spelers mogen gaan tegen elkaar: bestelen, aanvallen, doden
+- Of spelers elkaars windoel zien
 - Wat spelers zelf aan de wereld mogen toevoegen
 - Of de basisregels van D&D (SRD) als fundament dienen; licentie eerst controleren
 - Wanneer een campagne eindigt
