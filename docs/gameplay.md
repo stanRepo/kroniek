@@ -14,6 +14,13 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Het spel begint één dag voor de inval. Personages weten uit het nieuws dat er iets gaat gebeuren.
 - Op die dag legt elke speler met de beschikbare prompts de basis van zijn verhaal. De vraag is: wat zou jij doen als je alles kon doen om je zo goed mogelijk voor te bereiden?
 
+**Begin van het spel**
+1. De speler drukt op start.
+2. Er verschijnt een interview. De interviewer legt de basisprincipes uit van de wereld van dag 0. Het gaat over de wereld, niet over de game.
+3. De interviewer stelt de basisvragen aan de speler.
+4. De speler wordt wakker. Het interview was een droom.
+5. Dag 0 begint, met een eerste quest.
+
 **Verloop van de campagne**
 
 | Fase | Hoe de wereld voelt | Gaat verder als |
@@ -167,6 +174,8 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 ## Nog te bepalen
 
 - Hoeveel prompts de voorbereidingsdag telt
+- Wie de interviewer is, welke vragen hij stelt en wat de antwoorden doen
+- Wat de eerste quest is
 - Hoeveel punten een speler krijgt, hoe ze terugkomen en hoeveel elke AI-interactie kost
 - Welke talenten, passieve punten en vaardigheden er zijn, en hoe keuzes daarnaar vertalen
 - Voedsel, water, verwondingen, ziekte en straling
