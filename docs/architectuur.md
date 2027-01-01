@@ -30,6 +30,6 @@ Elke tafel is een eigen wereld. Een naam achter het adres opent hem: `/#mijn-taf
 
 ## Opslag
 
-`server/storage/files.js` bewaart elke tafel als JSON-bestand. Op een gratis host verdwijnen bestanden bij een herstart. Een blijvende opslag staat in de backlog en heeft twee functies nodig: `load` en `save`.
+`server/storage/files.js` bewaart elke tafel als JSON-bestand. Op een gratis host verdwijnen bestanden bij een herstart. Een blijvende opslag staat in de backlog en heeft drie functies nodig: `load`, `save` en `flush`.
 
 De server draait als één proces. Meer processen vragen eerst om gedeelde opslag en gedeelde updates.

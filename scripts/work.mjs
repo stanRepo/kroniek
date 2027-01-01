@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, symlinkSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { areas, attempt, claimedAreas, git, outOfScope } from './lib.mjs';
+import { areas, attempt, claimedAreas, git, github, outOfScope, repoSlug } from './lib.mjs';
 
 const root = dirname(resolve(git(['rev-parse', '--path-format=absolute', '--git-common-dir'])));
 const die = (m) => { console.error(m); process.exit(1); };
@@ -15,7 +15,7 @@ const flag = (n) => { const i = args.indexOf('--' + n); return i < 0 ? null : ar
 const agent = (flag('agent') || process.env.AGENT_NAME || attempt(() => git(['config', 'user.name'])) || 'onbekend').replace(/\s+/g, ' ');
 const fetchAll = () => git(['fetch', '--prune', '--quiet', 'origin', '+refs/heads/*:refs/remotes/origin/*']);
 const lockRef = (a) => `refs/heads/lock/${a}`;
-const hasGh = () => attempt(() => execFileSync('gh', ['auth', 'status'], { stdio: 'ignore' })) !== null;
+const hasGh = () => repoSlug() !== null && attempt(() => github('GET', '')) !== null;
 const issueNo = (v) => (/^\d+$/.test(v ?? '') ? v : die('Geef een issuenummer.'));
 const areaList = (v) => {
   const list = [...new Set((v ?? '').split(',').map((s) => s.trim()).filter(Boolean))].sort();
@@ -75,7 +75,7 @@ const commands = {
       const l = busy.get(a);
       console.log(`${a.padEnd(14)} ${l ? `bezet  #${l.issue}, ${l.who}, ${l.age}` : `vrij   ${about}`}`);
     }
-    if (hasGh()) console.log('\nOpen issues:\n' + (attempt(() => execFileSync('gh', ['issue', 'list', '--limit', '50'], { encoding: 'utf8' })) ?? 'niet op te halen'));
+    if (hasGh()) console.log('\nOpen issues:\n' + (attempt(() => github('GET', '/issues?state=open&per_page=100').filter((i) => !i.pull_request).map((i) => `#${i.number} ${i.title}`).join('\n')) ?? 'niet op te halen'));
   },
   sync() {
     currentIssue();
@@ -95,10 +95,11 @@ const commands = {
     if (!hasGh()) return console.log(`Gepusht. Open nu zelf een pull request van issue/${n} naar main, met "Closes #${n}" in de tekst.`);
     const title = git(['log', '--no-merges', '--format=%s', 'origin/main..HEAD']).split('\n').find((s) => !s.startsWith('Claim #')) ?? `Issue #${n}`;
     const body = `Closes #${n}\n\nGebied: ${claimed.join(', ')}\nAgent: ${agent}`;
-    if (attempt(() => execFileSync('gh', ['pr', 'view', `issue/${n}`, '--json', 'url'], { stdio: 'ignore' })) === null) {
-      execFileSync('gh', ['pr', 'create', '--base', 'main', '--head', `issue/${n}`, '--title', title, '--body', body], { stdio: 'inherit' });
-    }
-    if (attempt(() => execFileSync('gh', ['pr', 'merge', `issue/${n}`, '--auto', '--squash'], { stdio: 'inherit' })) === null) console.log('Automatisch mergen staat niet aan. Merge de pull request zelf als de controles groen zijn.');
+    const owner = repoSlug().split('/')[0];
+    const pr = github('GET', `/pulls?state=open&head=${owner}:issue/${n}`)[0]
+      ?? github('POST', '/pulls', { title, body, head: `issue/${n}`, base: 'main' });
+    console.log(`Pull request: ${pr.html_url}`);
+    if (attempt(() => execFileSync('gh', ['pr', 'merge', String(pr.number), '--auto', '--squash'], { stdio: 'ignore' })) === null) console.log('Automatisch mergen kan hier niet. Merge de pull request (squash) als de controles groen zijn.');
   },
   release() {
     // Geeft sloten vrij en ruimt de werkmap op. De branch op GitHub blijft staan, tenzij --drop.

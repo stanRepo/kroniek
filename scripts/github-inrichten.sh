@@ -4,7 +4,7 @@
 # Opnieuw draaien kan: wat er al is, wordt overgeslagen.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
+repo=$(node --input-type=module -e "import { repoSlug } from './scripts/lib.mjs'; console.log(repoSlug())")
 echo "Repo: $repo"
 gh api -X PATCH "repos/$repo" -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false -F allow_auto_merge=true -F delete_branch_on_merge=true >/dev/null
 node scripts/issues.mjs

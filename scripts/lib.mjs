@@ -27,3 +27,13 @@ export function outOfScope(ref, base = BASE) {
   const files = git(['diff', '--name-only', '--no-renames', '-z', `${base}...${ref}`]).split('\0').filter(Boolean);
   return { claimed, files, bad: files.filter((f) => !claimed.includes(areaOf(f))) };
 }
+
+/** "eigenaar/repo" uit de remote, of null als die niet op GitHub staat. */
+export const repoSlug = () => git(['remote', 'get-url', 'origin']).match(/github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/)?.[1] ?? null;
+
+/** GitHub via REST. Cloudsessies van AI-clients mogen vaak geen GraphQL, en `gh pr` en `gh issue` gebruiken dat wel. */
+export function github(method, path, body) {
+  const args = ['api', '-X', method, `repos/${repoSlug()}${path}`, ...(body ? ['--input', '-'] : [])];
+  const out = execFileSync('gh', args, { encoding: 'utf8', input: body ? JSON.stringify(body) : '', stdio: ['pipe', 'pipe', 'pipe'] });
+  return out ? JSON.parse(out) : null;
+}
