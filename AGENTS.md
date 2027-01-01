@@ -20,6 +20,7 @@ Pas `areas.json` mee aan als je een map toevoegt die nergens bij hoort.
 - `shared/` is de spelkern. Pure functies die in Node én in de browser draaien. Geen Node-modules, geen netwerk, geen klok: die krijg je mee als argument.
 - `server/` bewaart de tafels en is de enige die de toestand wijzigt.
 - `client/` toont de toestand. Gewone ES-modules, geen buildstap.
+- `docs/gameplay.md` bepaalt hoe het spel werkt. Lees dit voordat je spelregels wijzigt. Staat iets onder "Nog te bepalen", kies dan niet zelf.
 - `docs/architectuur.md` legt de stroom van een zet uit.
 
 ## Regels die het spel heel houden
