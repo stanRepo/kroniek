@@ -2,8 +2,8 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /**
- * Opslag: load(code) -> state|null, save(code, state) -> Promise.
- * Een andere opslag (bijvoorbeeld Postgres) heeft alleen deze twee functies nodig.
+ * Opslag: load(code) -> state|null, save(code, state) -> Promise, flush() -> Promise als alles is weggeschreven.
+ * Een andere opslag (bijvoorbeeld Postgres) heeft alleen deze drie functies nodig.
  */
 export function fileStorage(dir) {
   const queue = new Map();
@@ -21,5 +21,6 @@ export function fileStorage(dir) {
       queue.set(code, run);
       return run;
     },
+    async flush() { await Promise.allSettled(queue.values()); },
   };
 }

@@ -7,13 +7,15 @@ import { join } from 'node:path';
 import { createApp } from './app.js';
 import { claudeDm } from './dm/claude.js';
 import { createDm } from './dm/index.js';
+import { fileStorage } from './storage/files.js';
 import { newState } from '../shared/engine/state.js';
 
 async function start(t, extra = {}) {
   const dataDir = extra.dataDir ?? await mkdtemp(join(tmpdir(), 'kroniek-'));
   const app = createApp({ dataDir, secret: 'test', inviteCode: '', apiKey: '', dailyTurns: 50, maxTables: 5, ...extra });
   app.http.listen(0); await once(app.http, 'listening');
-  const close = async () => { app.wss.clients.forEach((c) => c.terminate()); app.wss.close(); app.http.close(); await new Promise((r) => setTimeout(r, 30)); };
+  let closed;
+  const close = () => (closed ??= app.close());
   t.after(async () => { await close(); await rm(dataDir, { recursive: true, force: true }); });
   return { port: app.http.address().port, close, dataDir };
 }
@@ -83,4 +85,13 @@ test('Claude-DM probeert één keer opnieuw bij drukte, niet bij een foute sleut
   const make = (codes) => { let n = 0; return { n: () => n, ask: claudeDm({ apiKey: 'k', model: 'm', retryMs: 1, fetch: async () => { const c = codes[n++]; return { ok: c === 200, status: c, text: async () => '', json: async () => ({ content: [{ type: 'thinking' }, { type: 'text', text: '{"narration":"ok"}' }] }) }; } }) }; };
   const busy = make([529, 200]); assert.equal((await busy.ask(s, null)).narration, 'ok');
   const bad = make([401, 200]); await assert.rejects(bad.ask(s, null)); assert.equal(bad.n(), 1);
+});
+
+test('flush wacht op openstaande schrijfacties', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'kroniek-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const storage = fileStorage(dir);
+  for (let i = 1; i <= 20; i++) storage.save('a', { i });
+  await storage.flush();
+  assert.deepEqual(await storage.load('a'), { i: 20 });
 });

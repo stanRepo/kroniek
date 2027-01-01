@@ -14,5 +14,13 @@ export function createApp(config, { storage = fileStorage(config.dataDir), dm = 
     serveStatic(pathname, res);
   });
   const wss = attachSockets(http, { tables, config });
-  return { http, wss, dm };
+
+  /** Stopt verbindingen en wacht tot alle tafels zijn weggeschreven. */
+  async function close() {
+    for (const ws of wss.clients) ws.terminate();
+    wss.close();
+    await new Promise((done) => http.close(done));
+    await storage.flush();
+  }
+  return { http, wss, dm, close };
 }
