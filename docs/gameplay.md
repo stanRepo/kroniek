@@ -21,7 +21,11 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 
 **Tijd**
 - Eén echte dag is één dag in de game.
-- Elke speler heeft een beperkt aantal acties per dag.
+
+**Punten**
+- Alleen interacties met de AI kosten punten. Elke speler heeft daar een beperkt aantal van.
+- Interactie met andere spelers is onbeperkt.
+- Andere stappen binnen een quest zijn ook onbeperkt.
 
 **Gevechten**
 - Alleen: direct doorspelen.
@@ -37,7 +41,8 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 ## Nog te bepalen
 
 - Waar de wereld zich afspeelt en hoe groot de kaart is
-- Hoeveel acties per dag, en wat een actie kost
+- Hoeveel punten een speler krijgt, hoe ze terugkomen en wat een AI-interactie kost
+- Welke queststappen de code zelf afhandelt en welke de AI nodig hebben
 - Of een personage definitief kan sterven
 - Eigenschappen, vaardigheden en achtergronden
 - Voedsel, water, verwondingen, ziekte en straling
