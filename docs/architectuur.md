@@ -33,3 +33,11 @@ Elke tafel is een eigen wereld. Een naam achter het adres opent hem: `/#mijn-taf
 `server/storage/files.js` bewaart elke tafel als JSON-bestand. Op een gratis host verdwijnen bestanden bij een herstart. Een blijvende opslag staat in de backlog en heeft drie functies nodig: `load`, `save` en `flush`.
 
 De server draait als één proces. Meer processen vragen eerst om gedeelde opslag en gedeelde updates.
+
+## Nog om te bouwen: kennis per speler
+
+Nu krijgt elke client de hele toestand van de tafel. Dat kan niet meer zodra spelers verschillende kennis hebben (zie `docs/gameplay.md`).
+
+- De server stuurt elke speler alleen wat hij mag weten. Verbergen in de client is niet genoeg.
+- De prompt voor de AI houdt de verborgen waarheid en het dossier van de speler uit elkaar, zodat een vertelling niets verklapt.
+- Op de testsite staat de toestand in een gedeelde database die elke speler kan lezen. Geheimen zijn daar niet echt geheim.
