@@ -3,7 +3,7 @@ import { renderDossier } from './ui/dossier.js';
 import { renderGroep } from './ui/groep.js';
 import { interviewState, renderInterview, restoreInterview } from './ui/interview.js';
 import { renderJij } from './ui/personage.js';
-import { renderScene } from './ui/scene.js';
+import { renderScene, startScene } from './ui/scene.js';
 import { renderBalk, renderVerhaal, resetVerhaal } from './ui/verhaal.js';
 
 const KEEP = ['draft', 'bericht'], TABS = ['verhaal', 'jij', 'dossier', 'groep'];
@@ -15,6 +15,7 @@ async function start(saved = {}) {
   const main = document.querySelector('main');
   window.claude?.hot?.snapshot?.(() => ({ tab: main.dataset.tab, interview: interviewState(), text: Object.fromEntries(KEEP.map((id) => [id, $(id)?.value ?? ''])) }));
   restoreInterview(saved.interview);
+  startScene();
 
   const buttons = [...document.querySelectorAll('#tabs button')];
   const showTab = (name) => { main.dataset.tab = name; for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.tab === name)); };
