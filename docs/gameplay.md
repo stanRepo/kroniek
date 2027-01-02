@@ -60,7 +60,8 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 - Een speler die aansluit, speelt mee vanaf de scène waar de ander is, met eigen keuzes en zo nodig een geheime bedoeling.
 
 **Winnen**
-- Elke speler bepaalt zelf zijn windoel.
+- Elke speler bepaalt zelf zijn windoel. Er is geen vast moment waarop hij het kiest: het blijft open en krijgt vorm binnen het verhaal.
+- De vraag naar wat je wilt en hoe ver je daarvoor gaat, is een existentiële crisisvraag. Hij komt voort uit de terreur van onzekerheid. Het spel dringt geen antwoord op.
 - De enige overwinningen zijn volbrachte quests.
 - Winnen beëindigt het spel nooit, en betekent nooit dat een ander verloren heeft.
 - Een overwinning kan een personage of zijn hoofdstuk afsluiten, maar dat hoeft niet.
@@ -175,7 +176,6 @@ Voorstel waarop we voortbouwen. Kan nog veranderen.
 
 - Hoeveel prompts de voorbereidingsdag telt
 - Wie de interviewer is, of hij terugkomt, welke andere vragen hij stelt en wat de antwoorden doen
-- Wanneer de speler zijn windoel kiest
 - Wat de eerste quest is
 - Hoeveel punten een speler krijgt, hoe ze terugkomen en hoeveel elke AI-interactie kost
 - Welke talenten, passieve punten en vaardigheden er zijn, en hoe keuzes daarnaar vertalen
