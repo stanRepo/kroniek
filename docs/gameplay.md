@@ -59,6 +59,9 @@ Dit document is leidend voor de spelregels. De huidige code is nog een eerste pr
 
 - Een speler die aansluit, speelt mee vanaf de scène waar de ander is, met eigen keuzes en zo nodig een geheime bedoeling.
 
+**Achievements**
+- Er zijn vaste achievements per trede en per fase van de oorlog. Ze geven de game richting. Zie `achievements.md`.
+
 **Winnen**
 - Elke speler bepaalt zelf zijn windoel. Er is geen vast moment waarop hij het kiest: het blijft open en krijgt vorm binnen het verhaal.
 - De vraag naar wat je wilt en hoe ver je daarvoor gaat, is een existentiële crisisvraag. Hij komt voort uit de terreur van onzekerheid. Het spel dringt geen antwoord op.
