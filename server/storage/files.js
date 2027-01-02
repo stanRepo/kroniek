@@ -1,14 +1,13 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-/**
- * Opslag: load(code) -> state|null, save(code, state) -> Promise, flush() -> Promise als alles is weggeschreven.
- * Een andere opslag (bijvoorbeeld Postgres) heeft alleen deze drie functies nodig.
- */
+/** Bewaart elke wereld als JSON-bestand. De functies staan beschreven in index.js. */
 export function fileStorage(dir) {
   const queue = new Map();
   const path = (code) => join(dir, `wereld-${code}.json`);
   return {
+    kind: 'bestanden',
+    async ready() {},
     async load(code) {
       try { return JSON.parse(await readFile(path(code), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
     },
@@ -22,5 +21,6 @@ export function fileStorage(dir) {
       return run;
     },
     async flush() { await Promise.allSettled(queue.values()); },
+    async close() {},
   };
 }

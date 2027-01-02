@@ -32,6 +32,10 @@ Een naam achter het adres opent een eigen wereld: `/#mijn-wereld`.
 
 ## Opslag
 
-`server/storage/files.js` bewaart elke wereld als JSON-bestand. Op een gratis host verdwijnen bestanden bij een herstart. Een blijvende opslag staat in de backlog en heeft drie functies nodig: `load`, `save` en `flush`.
+`server/storage/index.js` kiest de opslag en beschrijft de functies. Met `DATABASE_URL` staat elke wereld als één rij in Postgres, anders als JSON-bestand in `DATA_DIR`. Op een gratis host verdwijnen bestanden bij een herstart.
+
+Tijdens een deploy draaien twee servers even naast elkaar. Elke rij heeft een kenmerk dat bij elke schrijfactie verandert. Wie met een oud kenmerk schrijft wordt geweigerd, laat de wereld los en verbreekt de verbindingen. Clients verbinden vanzelf opnieuw en krijgen de nieuwste toestand. De geweigerde zet vervalt.
+
+De opslagtest draait tegen beide varianten zodra `TEST_DATABASE_URL` is gezet.
 
 De server draait als één proces. Meer processen vragen eerst om gedeelde opslag en gedeelde updates.

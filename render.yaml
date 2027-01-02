@@ -16,6 +16,9 @@ services:
         generateValue: true
       - key: ANTHROPIC_API_KEY
         sync: false
+      # Verbindingsadres van Postgres. Leeg: bestanden, en die verdwijnen bij elke herstart.
+      - key: DATABASE_URL
+        sync: false
       - key: INVITE_CODE
         sync: false
       - key: DM_DAILY_TURNS

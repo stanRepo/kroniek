@@ -26,7 +26,8 @@ export function attachSockets(http, { tables, config }) {
     const refill = setInterval(() => (budget = Math.min(10, budget + 1)), 1000);
     const send = (m) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
     // Elke speler krijgt alleen zijn eigen blik op de wereld.
-    const onState = (state) => send({ t: 'state', state: view(state, session.playerId) });
+    // Zonder toestand is de tafel vervallen: de client verbindt opnieuw en krijgt de nieuwe.
+    const onState = (state) => (state ? send({ t: 'state', state: view(state, session.playerId) }) : ws.close(1012, 'opnieuw laden'));
     ws.on('close', () => { clearInterval(refill); session?.table.listeners.delete(onState); });
 
     ws.on('message', async (raw) => {
