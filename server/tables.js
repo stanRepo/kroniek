@@ -9,7 +9,7 @@ export function createTables({ storage, dm, maxTables }) {
 
   async function open(code) {
     if (!tables.has(code)) {
-      if (tables.size >= maxTables) throw new RuleError('Er zijn te veel tafels open.');
+      if (tables.size >= maxTables) throw new RuleError('Er zijn te veel werelden open.');
       const loading = make(code);
       tables.set(code, loading);
       loading.catch(() => tables.delete(code));

@@ -39,7 +39,7 @@ export function attachSockets(http, { tables, config }) {
             send({ t: 'error', code: 'invite', message: 'Deze server vraagt een uitnodigingscode.' });
             return;
           }
-          if (!/^[a-z0-9-]{1,40}$/.test(m.table ?? '')) throw new RuleError('Ongeldige tafelnaam.');
+          if (!/^[a-z0-9-]{1,40}$/.test(m.table ?? '')) throw new RuleError('Ongeldige naam voor een wereld.');
           greeted = true;
           const known = typeof m.playerId === 'string' && m.playerId.length < 64 && safeEqual(m.token ?? '', sign(m.table, m.playerId));
           const playerId = known ? m.playerId : randomUUID();
