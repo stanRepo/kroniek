@@ -1,8 +1,7 @@
 import { LIMITS, QUESTIONS, RuleError, clean, newPlayer } from '../state.js';
-import { firstQuest } from '../first-quest.js';
 export const type = 'start';
-/** De antwoorden uit het interview. Ze geven geen talenten, ze vullen de wereld van de speler. */
-export function decide(s, intent, { playerId, now }) {
+/** De antwoorden uit het interview. Ze geven geen talenten, ze worden het verhaal van de speler. */
+export function decide(s, intent, { playerId, now, id }) {
   if (s.players[playerId]) throw new RuleError('Je bent al wakker.');
   if (Object.keys(s.players).length >= LIMITS.players) throw new RuleError('Deze wereld is vol.');
   const answers = Object.fromEntries(QUESTIONS.map((q) => [q, clean(intent.answers?.[q], q === 'naam' ? LIMITS.name : LIMITS.answer)]));
@@ -10,8 +9,6 @@ export function decide(s, intent, { playerId, now }) {
   const age = Number(answers.leeftijd.match(/\d+/)?.[0]);
   if (!(age >= 18 && age <= 110)) throw new RuleError('Je personage is 18 jaar of ouder.');
   const player = newPlayer(playerId, answers, now);
-  if (s.day === 0) return [{ type: 'started', player, entries: [] }, { type: 'questStarted', playerId, quest: firstQuest(answers) }];
-  return [{ type: 'started', player, entries: [
-    { kind: 'dag', text: `Dag ${s.day}`, data: { phase: s.phase } },
-    { kind: 'dm', text: `Je wordt wakker op een plek die je niet meteen herkent. De stem uit je droom is weg. Het is al dag ${s.day}.\n\nVertel eerst wat jij deed op de laatste dag voor de inval.` }] }];
+  const entries = s.day ? [{ kind: 'dag', text: `Dag ${s.day}`, data: { phase: s.phase } }] : [];
+  return [{ type: 'started', player, entries }, { type: 'asked', playerId, cost: 0, pending: { id, kind: 'origin', text: '', since: now }, entries: [] }];
 }

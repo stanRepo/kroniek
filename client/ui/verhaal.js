@@ -26,7 +26,7 @@ export function renderVerhaal({ me }) {
   $('denkt')?.remove();
   let first = null;
   for (const l of me.log) if (!shown.has(l.id)) { const n = entry(l); shown.set(l.id, n); box.append(n); if (l.kind === 'titel') first = n; else if (l.kind !== 'systeem') first ??= n; }
-  if (me.pending) box.append(el('p', { id: 'denkt', class: 'denkt' }, me.pending.kind === 'quest' ? 'Er komt iets op je af. Dit kan een minuut duren…' : 'De wereld reageert…'));
+  if (me.pending) box.append(el('p', { id: 'denkt', class: 'denkt' }, { quest: 'Er komt iets op je af. Dit kan een minuut duren…', invasion: 'Je ligt wakker. Buiten hangt een geluid dat je niet kent. Dit kan een minuut duren…' }[me.pending.kind] ?? 'De wereld reageert…'));
   // Lees vanaf het begin van wat er nieuw is, niet vanaf het einde.
   if (first) box.scrollTop += first.getBoundingClientRect().top - box.getBoundingClientRect().top - 14;
 }

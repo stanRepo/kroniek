@@ -7,6 +7,7 @@ export * as dayReady from './dayReady.js';
 export * as givenAway from './givenAway.js';
 export * as knowledgeShared from './knowledgeShared.js';
 export * as outcome from './outcome.js';
+export * as originMade from './originMade.js';
 export * as questEnded from './questEnded.js';
 export * as questStarted from './questStarted.js';
 export * as sceneDone from './sceneDone.js';

@@ -6,6 +6,7 @@
 2. `decide()` keurt hem goed of af en geeft events terug. `apply()` rekent de nieuwe toestand uit.
 3. Een vaste keuze is meteen klaar: `settle()` gooit en kiest de uitkomst die al in het questpakket zat.
 4. Een vrij idee of een nieuwe quest zet `pending` op de speler. `answer()` vraagt de AI en `reply.js` houdt alleen over wat mag.
+   Het interview (`origin`) en de inval (`invasion`) zijn ook zulke vragen. Ze kosten niets, verlopen niet en vallen bij een fout terug op `first-quest.js` en `invasion.js`.
 5. De AI levert vooraf de tekst voor slagen en voor falen. De code gooit daarna. Eén AI-vraag per punt.
 
 Een vraag die blijft hangen verloopt na vijf en een halve minuut. Een laat antwoord verandert dan niets meer.

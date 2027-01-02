@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { apply, decide } from '../shared/engine/engine.js';
-import { answer } from '../shared/engine/ask.js';
+import { answer, giveUp } from '../shared/engine/ask.js';
 import { newWorld, RuleError } from '../shared/engine/state.js';
 
 /** Alle werelden in het geheugen. De server is de enige die de toestand wijzigt. */
@@ -19,9 +19,9 @@ export function createTables({ storage, dm, maxTables }) {
 
   async function make(code) {
     let state = (await storage.load(code)) ?? newWorld(code);
-    // Een openstaande AI-vraag overleeft geen herstart: punt terug.
-    state = apply(state, Object.values(state.players).filter((p) => p.pending).map((p) => ({ type: 'askFailed', playerId: p.id, reason: 'Het werd even stil. Je punt is terug.' })));
-    const listeners = new Set();
+    // Een openstaande AI-vraag overleeft geen herstart: punt terug, of de geschreven quest.
+    for (const id of Object.keys(state.players)) state = apply(state, giveUp(state, id));
+    const listeners = new Set(), running = new Set();
     const table = {
       listeners,
       read: () => state,
@@ -41,7 +41,12 @@ export function createTables({ storage, dm, maxTables }) {
           if (events.some((e) => e.type === 'asked') && !dm.takeTurn()) throw new RuleError('De verteller zwijgt voor vandaag. Vaste keuzes en contact met anderen werken nog.');
           return events;
         });
-        if (state.players[playerId]?.pending?.id === id) return answer(table, playerId, dm.ask, { onError: (e) => console.error('AI-fout', code, e.message) });
+        // Eén zet kan voor meer spelers een vraag openen, zoals de inval.
+        const open = Object.values(state.players).filter((p) => p.pending && !running.has(p.pending.id));
+        return Promise.all(open.map(async (p) => {
+          running.add(p.pending.id);
+          try { await answer(table, p.id, dm.ask, { onError: (e) => console.error('AI-fout', code, e.message) }); } finally { running.delete(p.pending.id); }
+        }));
       },
     };
     return table;

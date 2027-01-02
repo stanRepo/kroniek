@@ -51,23 +51,26 @@ export async function connect({ table, onReady, onState, onError }) {
 
   const timer = setTimeout(() => onError('De wereld is nu niet bereikbaar.'), 10_000);
   onReady(playerId);
-  let resumed = false;
+  // Stelt elke openstaande vraag van deze speler één keer: ook na herladen, en ook als een ander de dag liet beginnen.
+  const asked = new Set();
+  const askOnce = (state) => {
+    const open = state.players[playerId]?.pending;
+    if (open && sample && !asked.has(open.id)) { asked.add(open.id); ask(); }
+  };
   ref.onSnapshot((snap) => {
     if (!snap.exists && snap.metadata.fromCache) return;
     if (!snap.metadata.fromCache) clearTimeout(timer);
     const state = stateOf(snap);
-    // Een vraag die openstond toen de pagina dichtging, wordt één keer opnieuw gesteld.
-    if (!resumed && !snap.metadata.fromCache) { resumed = true; if (state.players[playerId]?.pending && sample) ask(); }
+    if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) askOnce(state);
     onState(view(state, playerId));
   }, () => { clearTimeout(timer); onError('De verbinding met de wereld is verbroken. Open de pagina opnieuw.'); });
 
   return {
     async send(intent) {
-      if (['act', 'quest'].includes(intent.type) && !sample) { onError('Claude is hier niet beschikbaar als verteller.'); return false; }
+      if (['act', 'quest', 'start'].includes(intent.type) && !sample) { onError('Claude is hier niet beschikbaar als verteller.'); return false; }
       const id = crypto.randomUUID();
       try {
-        const state = await transact((s) => decide(s, intent, { playerId, now: Date.now(), id, random: Math.random }));
-        if (state.players[playerId]?.pending?.id === id) ask();
+        askOnce(await transact((s) => decide(s, intent, { playerId, now: Date.now(), id, random: Math.random })));
         return true;
       } catch (e) {
         if (!(e instanceof RuleError)) console.error(e);

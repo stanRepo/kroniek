@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { apply, decide } from './engine.js';
-import { answer } from './ask.js';
+import { answer, giveUp } from './ask.js';
 import { firstQuest } from './first-quest.js';
 import { invasionQuest } from './invasion.js';
 import { DAY_POINTS, LIMITS, newWorld, RuleError, view } from './state.js';
@@ -15,10 +15,11 @@ function table(names = ['Mira']) {
   let s = newWorld('t'), now = 1000;
   const t = {
     read: () => s, transact: (fn) => (s = apply(s, fn(s))), set: (fn) => (s = fn(s)), later: (ms) => (now += ms),
-    do: (id, intent, random = () => 0.9) => t.transact((x) => decide(x, intent, { playerId: id, now, id: 'i' + Math.random(), random })),
+    do: (id, intent, random = () => 0.9) => { t.transact((x) => decide(x, intent, { playerId: id, now, id: 'i' + Math.random(), random })); if (intent?.type === 'endDay') t.written(); return s; },
     me: (id = 'Mira') => s.players[id],
+    written: () => { for (const id of Object.keys(s.players)) if (['origin', 'invasion'].includes(s.players[id].pending?.kind)) t.transact((x) => giveUp(x, id)); },
   };
-  for (const naam of names) t.do(naam, { type: 'start', answers: { ...answers, naam } });
+  for (const naam of names) { t.do(naam, { type: 'start', answers: { ...answers, naam } }); t.written(); }
   return t;
 }
 const finish = (t, id = 'Mira', random) => { while (t.me(id).quest) t.do(id, { type: 'choose', at: t.me(id).quest.at, option: 0 }, random); };
@@ -112,7 +113,7 @@ test('weggeven: personage wordt van de wereld en de speler begint opnieuw in dez
   const t = table(); finish(t); t.do('Mira', { type: 'endDay' });
   t.do('Mira', { type: 'giveAway' });
   assert.equal(t.me(), undefined); assert.equal(view(t.read(), 'Mira').gone[0].name, 'Mira');
-  t.do('Mira', { type: 'start', answers: { ...answers, naam: 'Noor' } });
+  t.do('Mira', { type: 'start', answers: { ...answers, naam: 'Noor' } }); t.written();
   assert.equal(t.me().name, 'Noor'); assert.equal(t.me().quest, null); assert.equal(t.read().day, 1);
 });
 test('vreemde intenties worden geweigerd', () => {
@@ -151,4 +152,31 @@ test('wereld van voor de littekens speelt gewoon door', () => {
 test('opnieuw beginnen kan alleen als je alleen bent', () => {
   const two = table(['Mira', 'Bram']); assert.throws(() => two.do('Mira', { type: 'restart' }), RuleError);
   const t = table(); t.do('Mira', { type: 'restart' }); assert.deepEqual(t.read(), newWorld('t'));
+});
+
+const packed = (title, n = 4) => { const o = (e = {}) => ({ text: 'x', effects: e }), scar = { text: 'l', weak: 'liegen', strong: 'sluipen' }; return { title, scenes: Array(n).fill({ text: 's', options: [{ label: 'a', talent: 'liegen', success: o() }, { label: 'b', talent: 'sluipen', success: o() }] }), endings: { clean: o({ scar }), price: o({ scar }), lost: o({ scar }) } }; };
+const origin = (line) => JSON.stringify({ people: ['Daan', 'Els', 'Karim'].map((name) => ({ name, who: 'iemand' })), story: { line, test: 'proef' }, quest: packed('Eigen begin', 3) });
+test('interview wordt een eigen verhaal: mensen, geheime draad en eerste quest, zonder punten', async () => {
+  const t = table([]);
+  t.do('Mira', { type: 'start', answers });
+  assert.throws(() => t.do('Mira', { type: 'act', text: 'x' }), RuleError);
+  let seen; await answer(t, 'Mira', async (_s, prompt) => { seen = prompt; return origin('een verpleegkundige en haar broer'); });
+  for (const a of ['bovenwoning', 'verpleegkundige', 'mijn broer', 'iemand verraden']) assert.ok(seen.includes(a), a);
+  assert.deepEqual([t.me().quest.title, t.me().people.length, t.me().points], ['Eigen begin', 3, DAY_POINTS]);
+  assert.ok(!JSON.stringify(view(t.read(), 'Mira')).includes('een verpleegkundige en haar broer'));
+});
+test('inval wordt voor elke speler apart gevraagd en gebruikt zijn eigen antwoorden', async () => {
+  const t = table([]);
+  for (const [id, werk] of [['a', 'bakker'], ['b', 'piloot']]) { t.do(id, { type: 'start', answers: { ...answers, naam: id, werk } }); await answer(t, id, async () => origin(werk)); finish(t, id); }
+  const act = (id) => t.transact((x) => decide(x, { type: 'endDay' }, { playerId: id, now: 5000, id: 'dag' }));
+  act('a'); act('b');
+  const ids = ['a', 'b'].map((id) => t.me(id).pending.id); assert.notEqual(ids[0], ids[1]);
+  const prompts = {}; for (const id of ['a', 'b']) await answer(t, id, async (_s, p) => { prompts[id] = p; return JSON.stringify(packed('Inval van ' + id)); });
+  assert.ok(prompts.a.includes('bakker') && !prompts.a.includes('piloot')); assert.ok(prompts.b.includes('piloot'));
+  assert.equal(t.me('b').quest.title, 'Inval van b');
+});
+test('zonder antwoord van de AI starten de geschreven quests', async () => {
+  const t = table([]); t.do('Mira', { type: 'start', answers });
+  await answer(t, 'Mira', async () => { throw new Error('stuk'); });
+  assert.equal(t.me().quest.title, 'Niet over de telefoon');
 });

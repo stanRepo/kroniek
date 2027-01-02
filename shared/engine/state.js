@@ -23,7 +23,7 @@ export function newPlayer(id, answers, now) {
   return {
     id, name: answers.naam, answers, hp: 10, maxHp: 10, tier: 0, wins: 0, declinedAt: null, points: DAY_POINTS,
     talents: {}, used: [], items: ['Telefoon', 'Huissleutels'], ties: [], dossier: [], people: [], scars: [], sinceScar: 1, achievements: [],
-    quest: null, pending: null, offer: null, log: [], seq: 0, readyDay: -1, seen: now,
+    story: null, quest: null, pending: null, offer: null, log: [], seq: 0, readyDay: -1, seen: now,
     place: { title: 'Thuis', terrain: 'binnen', time: 'ochtend' },
   };
 }
@@ -63,6 +63,7 @@ export function view(s, playerId) {
   const p = s.players[playerId];
   const me = p && {
     ...p,
+    story: null, // de rode draad is van de verteller
     quest: p.quest && {
       title: p.quest.title, at: p.quest.at, length: p.quest.scenes.length,
       // De uitkomsten van opties blijven op de server.
