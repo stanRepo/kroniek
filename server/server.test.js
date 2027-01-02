@@ -41,15 +41,15 @@ test('twee spelers, één wereld, ieder alleen zijn eigen kennis', opt, async (t
   await a.until((m) => m.t === 'welcome'); await b.until((m) => m.t === 'welcome');
   a.intent({ type: 'start', answers });
   b.intent({ type: 'start', answers: { ...answers, naam: 'Bram', bellen: 'mijn zus' } });
-  await a.until((m) => m.t === 'state' && m.state.me && m.state.others.length === 1);
-  for (let at = 0; at < 3; at++) a.intent({ type: 'choose', at, option: 1 });
+  await a.until((m) => m.t === 'state' && m.state.me?.quest && m.state.others.length === 1);
+  for (let at = 0; at < 4; at++) a.intent({ type: 'choose', at, option: 1 });
   await a.until((m) => m.t === 'state' && m.state.me?.quest === null);
   a.intent({ type: 'quest', route: 'gewaagd' });
   const mine = await a.until((m) => m.t === 'state' && m.state.me?.quest?.title === 'Proefquest');
   assert.equal(mine.state.me.points, 7);
   b.intent({ type: 'chat', text: 'hallo' });
   const his = await b.until((m) => m.t === 'state' && m.state.chat.length);
-  assert.ok(!JSON.stringify(his).includes('Proefquest')); assert.ok(!JSON.stringify(his).includes('mijn broer'));
+  assert.ok(!JSON.stringify(his).includes('Proefquest')); assert.ok(!JSON.stringify(his).includes('mijn broer')); assert.ok(!JSON.stringify(mine).includes('GEHEIME'));
 });
 
 test('speler keert terug na herstart, alleen met geldig token', opt, async (t) => {

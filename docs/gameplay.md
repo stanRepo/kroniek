@@ -7,7 +7,8 @@ Dit document is leidend voor de spelregels. Visueel ontwerp ligt stil tot de gam
 - Interview, droom, eerste quest, vrije prompts, AI-quests, talenten, dossier, fases, treden, achievements, chat en een personage weggeven.
 - Een dag is niet gekoppeld aan echte tijd. Hij eindigt zodra iedereen die de laatste tien minuten iets deed op "Volgende dag" drukt.
 - Nog niet in de demo: aansluiten bij de quest van een ander, npc's aansturen, vechten tegen spelers, definitief sterven en de ultieme valuta.
-- Gekozen voor de spanning, nog niet vastgesteld: de inval is een geschreven quest, daarna breekt er minstens elke tweede quest iets. Een breuk geeft een litteken: één talent wordt sterker, één zwakker, voor altijd.
+- Uit de antwoorden maakt de AI drie of vier mensen, een geheime rode draad, een proef die de grens van de speler opzoekt, de eerste quest en de nacht van de inval. Lukt dat niet, dan start een geschreven quest.
+- Gekozen voor de spanning, nog niet vastgesteld: na de inval breekt er minstens elke tweede quest iets. Een breuk geeft een litteken: één talent wordt sterker, één zwakker, voor altijd.
 - Gekozen om te kunnen testen, nog niet vastgesteld: 8 punten per dag, 12 talenten, drempels van 2, 5, 9 en 14 volbrachte quests per trede.
 
 ## Vastgesteld (1 januari 2027)
@@ -28,6 +29,9 @@ Dit document is leidend voor de spelregels. Visueel ontwerp ligt stil tot de gam
 3. De interviewer stelt de basisvragen aan de speler. De laatste vraag is: "Hoe ver zou je gaan om te krijgen wat je wilt?"
 4. De speler wordt wakker. Het interview was een droom.
 5. Dag 0 begint, met een eerste quest.
+
+**Uniek verhaal**
+- Het verhaal past zich aan de antwoorden uit het interview aan. Unieke antwoorden geven een uniek verhaal binnen dezelfde wereld.
 
 **Verloop van de campagne**
 

@@ -24,6 +24,8 @@ function place(v) {
   return Object.keys(out).length ? out : null;
 }
 
+const people = (v, n) => list(v, n).map((x) => ({ name: clean(x?.name, 60), who: clean(x?.who, 160), status: STATUS.includes(x?.status) ? x.status : 'veilig' })).filter((x) => x.name);
+
 function scar(v) {
   const text = clean(v?.text, 120);
   return text && isTalent(v.weak) && isTalent(v.strong) && v.weak !== v.strong ? { text, weak: v.weak, strong: v.strong } : null;
@@ -38,7 +40,7 @@ function outcome(v, allowed, reach) {
     text: story(v?.text),
     effects: {
       hp: int(e.hp, -5, 2), meters,
-      people: list(e.people, 2).map((x) => ({ name: clean(x?.name, 60), who: clean(x?.who, 120), status: STATUS.includes(x?.status) ? x.status : 'veilig' })).filter((x) => x.name),
+      people: people(e.people, 2),
       scar: scar(e.scar),
       gain: list(e.gain, 2).map((i) => clean(i, 60)).filter(Boolean),
       lose: list(e.lose, 2).map((i) => clean(i, 60)).filter(Boolean),
@@ -73,8 +75,18 @@ export function parseAct(text, s, id) {
 }
 
 /** strict: eis wat de spanning nu vraagt. Alleen bij de eerste poging, anders krijgt de speler niets. */
-export function parseQuest(text, s, id, strict = false) {
-  const v = json(text), l = limits(s, id);
+export const parseQuest = (text, s, id, strict = false) => quest(json(text), s, id, strict);
+
+/** De start van een speler: mensen en rode draad uit het interview, plus zijn eerste quest. */
+export function parseOrigin(text, s, id, strict = false) {
+  const v = json(text);
+  const cast = people(v.people, 5), story = { line: clean(v.story?.line, 240), test: clean(v.story?.test, 300) };
+  if (strict && (cast.length < 3 || !story.line || !story.test)) throw unreadable('Start zonder mensen of rode draad');
+  return { people: cast, story, quest: quest(v.quest ?? {}, s, id, strict) };
+}
+
+function quest(v, s, id, strict) {
+  const l = limits(s, id);
   const scenes = list(v.scenes, 6).map((c) => ({
     text: story(c?.text), good: story(c?.good), bad: story(c?.bad), place: place(c?.place),
     options: list(c?.options, 4).map((x) => ({ label: clean(x?.label, 90), ...risk(x, outcome(x?.success, ...l), outcome(x?.failure, ...l)) })).filter((x) => x.label && x.success.text),
