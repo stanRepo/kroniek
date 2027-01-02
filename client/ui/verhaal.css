@@ -24,3 +24,4 @@
 #onder{display:flex;gap:8px;align-items:center;padding-top:8px;font-size:15px;color:var(--soft)}
 #onder span{flex:1}
 #routes{display:grid;gap:10px}
+#verhaal .litteken{border-left:3px solid var(--hot);padding-left:14px;color:var(--hot);font-size:19px}

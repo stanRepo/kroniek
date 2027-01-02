@@ -12,3 +12,4 @@ export * as questStarted from './questStarted.js';
 export * as sceneDone from './sceneDone.js';
 export * as started from './started.js';
 export * as tierAnswered from './tierAnswered.js';
+export * as worldReset from './worldReset.js';

@@ -5,6 +5,7 @@ export * as choose from './choose.js';
 export * as endDay from './endDay.js';
 export * as giveAway from './giveAway.js';
 export * as quest from './quest.js';
+export * as restart from './restart.js';
 export * as share from './share.js';
 export * as start from './start.js';
 export * as tier from './tier.js';

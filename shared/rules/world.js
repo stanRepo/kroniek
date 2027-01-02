@@ -9,10 +9,10 @@ export const TIES = { bezetter: 'de bezetter', verzet: 'het verzet', smokkel: 'd
 
 const NEWS = [
   ['Troepen aan de grens. De minister noemt het een oefening.'],
-  ['De regering is gevallen. Op alle zenders draait dezelfde mededeling.', 'Bruggen zijn afgesloten. Niemand weet door wie.', 'Het mobiele netwerk ligt eruit. Mensen schrijven namen op de muur van het station.'],
-  ['Wie na acht uur buiten is, wordt aangehouden.', 'Er hangen nieuwe lijsten bij het stadhuis. Sommige namen zijn doorgestreept.', 'De bakker opent om zes uur. Om tien over zes is alles op.', 'Vannacht zijn in drie straten mensen opgehaald.'],
-  ['Twee facties eisen allebei het stadhuis op.', 'Een hoge officier is verdwenen. Beide kanten zeggen dat hij bij de ander zit.', 'Op de radio klinkt een stem die niemand kent, met een boodschap die iedereen herhaalt.', 'Er circuleert een lijst. Iedereen kent iemand die erop staat.'],
-  ['Het nieuwe bestuur belooft rust. De kazerne draait overuren.', 'Er komt een tribunaal. Nog niemand weet wie er terechtstaat.', 'In de oude wijk brandt weer licht. Aan de overkant niet.', 'Straatnamen worden vervangen. Mensen blijven de oude gebruiken.'],
+  ['De minister die het een oefening noemde, neemt niet meer op. Niemand van de regering neemt nog op.', 'Het ziekenhuis neemt alleen nog mensen op die kunnen lopen.', 'De brug is opgeblazen terwijl er mensen overheen liepen. Beide kanten wijzen naar elkaar.'],
+  ['Aan de lantaarns bij het stadhuis hangen drie mensen met een bord om hun nek. Op het bord staat: geholpen.', 'Vannacht zijn in drie straten mensen opgehaald. Op de stoepen staan hun schoenen nog.', 'Wie na acht uur buiten is, wordt zonder waarschuwing beschoten.', 'Mannen tussen achttien en zestig moeten zich melden voor werk. Van de eerste groep is niemand teruggekomen.'],
+  ['Twee facties vechten om het stadhuis. De straat ertussen is bewoond.', 'Bij de sluis is een graf gevonden. Mensen staan in de rij om te kijken of ze een jas herkennen.', 'Op de radio leest een stem namen voor. Niemand weet of het doden zijn of de volgenden.', 'Het voedseldepot is in brand gestoken. Mensen lopen het vuur in voor meel.'],
+  ['Er komt een tribunaal. De rechters zijn vorige week benoemd, de vonnissen ook.', 'Ouders krijgen een brief als hun kind is overleden. Er komen ook brieven bij mensen zonder kinderen.', 'Straatnamen worden vervangen. Mensen die de oude zeggen, verdwijnen.', 'De eerste trein rijdt weer. Aan de andere kant van de grens stapt niemand uit.'],
 ];
 const OMENS = ['', 'Het schieten houdt op. Voertuigen met luidsprekers rijden de stad in.', 'Soldaten verbranden papieren achter het stadhuis.', 'Voor het eerst hangt overal dezelfde vlag.', 'In de straten staan weer groepjes die zwijgen als je langsloopt.'];
 

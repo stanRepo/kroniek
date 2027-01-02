@@ -7,6 +7,7 @@ Dit document is leidend voor de spelregels. Visueel ontwerp ligt stil tot de gam
 - Interview, droom, eerste quest, vrije prompts, AI-quests, talenten, dossier, fases, treden, achievements, chat en een personage weggeven.
 - Een dag is niet gekoppeld aan echte tijd. Hij eindigt zodra iedereen die de laatste tien minuten iets deed op "Volgende dag" drukt.
 - Nog niet in de demo: aansluiten bij de quest van een ander, npc's aansturen, vechten tegen spelers, definitief sterven en de ultieme valuta.
+- Gekozen voor de spanning, nog niet vastgesteld: de inval is een geschreven quest, daarna breekt er minstens elke tweede quest iets. Een breuk geeft een litteken: één talent wordt sterker, één zwakker, voor altijd.
 - Gekozen om te kunnen testen, nog niet vastgesteld: 8 punten per dag, 12 talenten, drempels van 2, 5, 9 en 14 volbrachte quests per trede.
 
 ## Vastgesteld (1 januari 2027)
@@ -68,6 +69,10 @@ Dit document is leidend voor de spelregels. Visueel ontwerp ligt stil tot de gam
 
 **Achievements**
 - Er zijn vaste achievements per trede en per fase van de oorlog. Ze geven de game richting. Zie `achievements.md`.
+
+**Spanning**
+- De spanning komt snel. Na drie quests hoort een speler getekend te zijn door de oorlog.
+- De oorlog gebeurt waar de speler bij is, en kost mensen die hij kent.
 
 **Winnen**
 - Elke speler bepaalt zelf zijn windoel. Er is geen vast moment waarop hij het kiest: het blijft open en krijgt vorm binnen het verhaal.

@@ -6,7 +6,7 @@ import { METERS } from '../rules/world.js';
 
 export const PLACES = ['straat', 'binnen', 'water', 'bos', 'schuilplaats'];
 export const TIMES = ['ochtend', 'dag', 'schemer', 'nacht'];
-export const LIMITS = { log: 60, dossier: 40, items: 20, news: 12, chat: 40, traces: 20, npcs: 12, players: 8, action: 500, answer: 200, fact: 240, name: 40, story: 1400, pendingMs: 330_000, activeMs: 600_000 };
+export const LIMITS = { log: 60, dossier: 40, people: 24, scars: 12, items: 20, news: 12, chat: 40, traces: 20, npcs: 12, players: 8, action: 500, answer: 200, fact: 240, name: 40, story: 1400, pendingMs: 330_000, activeMs: 600_000 };
 export const DAY_POINTS = 8;
 export const QUESTIONS = ['naam', 'leeftijd', 'thuis', 'werk', 'bellen', 'nooit', 'ver'];
 
@@ -22,10 +22,22 @@ export function newWorld(code) {
 export function newPlayer(id, answers, now) {
   return {
     id, name: answers.naam, answers, hp: 10, maxHp: 10, tier: 0, wins: 0, declinedAt: null, points: DAY_POINTS,
-    talents: {}, used: [], items: ['Telefoon', 'Huissleutels'], ties: [], dossier: [], achievements: [],
+    talents: {}, used: [], items: ['Telefoon', 'Huissleutels'], ties: [], dossier: [], people: [], scars: [], sinceScar: 1, achievements: [],
     quest: null, pending: null, offer: null, log: [], seq: 0, readyDay: -1, seen: now,
     place: { title: 'Thuis', terrain: 'binnen', time: 'ochtend' },
   };
+}
+
+/** Hoe het met iemand gaat. Wie dood is, komt niet terug. */
+export const STATUS = ['veilig', 'gewond', 'vermist', 'dood', 'vijand'];
+export function addPeople(p, list, day) {
+  const people = [...(p.people ?? [])];
+  for (const n of list) {
+    const i = people.findIndex((x) => x.name.toLowerCase() === n.name.toLowerCase());
+    if (i < 0) people.push({ ...n, day });
+    else if (people[i].status !== 'dood') people[i] = { ...people[i], ...n, who: n.who || people[i].who, day };
+  }
+  return { ...p, people: people.slice(-LIMITS.people) };
 }
 
 export class RuleError extends Error {}

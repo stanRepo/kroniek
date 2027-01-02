@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs';
 import { apply, decide } from './engine.js';
 import { answer } from './ask.js';
 import { firstQuest } from './first-quest.js';
+import { invasionQuest } from './invasion.js';
 import { DAY_POINTS, LIMITS, newWorld, RuleError, view } from './state.js';
 import { BY_PHASE, BY_TIER } from '../rules/achievements.js';
-import { isTalent } from '../rules/talents.js';
+import { bonusOf, isTalent } from '../rules/talents.js';
 import { nextDay } from '../rules/world.js';
 
 const answers = { naam: 'Mira', leeftijd: '31', thuis: 'bovenwoning', werk: 'verpleegkundige', bellen: 'mijn broer', nooit: 'iemand verraden', ver: 'ver' };
@@ -32,7 +33,7 @@ test('van interview naar volbrachte eerste quest, zonder AI en zonder punten', (
   assert.equal(t.me().talents.opletten, 2);
 });
 test('eerste quest gebruikt alleen bestaande talenten, en falen heeft tekst', () => {
-  for (const c of firstQuest(answers).scenes) for (const o of c.options) { assert.ok(isTalent(o.talent)); assert.ok(o.success.text); if (o.dc) assert.ok(o.failure.text); }
+  for (const c of [...firstQuest(answers).scenes, ...invasionQuest(answers).scenes]) for (const o of c.options) { assert.ok(isTalent(o.talent)); assert.ok(o.success.text); if (o.dc) assert.ok(o.failure.text); }
 });
 test('alles mislukt: geen overwinning', () => { const t = table(); finish(t, 'Mira', () => 0); assert.equal(t.me().wins, 0); assert.equal(t.me().quest, null); });
 test('minderjarig personage wordt geweigerd', () => {
@@ -74,7 +75,8 @@ test('dag gaat pas door als alle actieve spelers klaar zijn', () => {
   const t = table(['Mira', 'Bram']); finish(t); finish(t, 'Bram');
   t.do('Mira', { type: 'endDay' }); assert.equal(t.read().day, 0);
   t.do('Bram', { type: 'endDay' }); assert.deepEqual([t.read().day, t.read().phase], [1, 1]);
-  t.later(LIMITS.activeMs); t.do('Mira', { type: 'endDay' }); assert.equal(t.read().day, 2);
+  assert.equal(t.me('Bram').quest.title, '04:12');
+  finish(t); t.later(LIMITS.activeMs); t.do('Mira', { type: 'endDay' }); assert.equal(t.read().day, 2);
 });
 test('fases volgen elkaar op, steeds met een teken vooraf', () => {
   let w = newWorld('t'); const seen = [0];
@@ -120,4 +122,33 @@ test('vreemde intenties worden geweigerd', () => {
 test('achievements in de code zijn gelijk aan de documentatie', () => {
   const doc = [...readFileSync(new URL('../../docs/achievements.md', import.meta.url), 'utf8').matchAll(/^\| (.+?) \| (.+?) \|$/gm)].map((m) => [m[1], m[2]]).filter(([a]) => a !== 'Achievement');
   assert.deepEqual([...BY_TIER, ...BY_PHASE].flat(), doc);
+});
+
+test('de inval laat hoe dan ook een litteken en een verlies achter', () => {
+  for (const option of [0, 1, 2]) for (const luck of [0, 0.5, 0.99]) {
+    const t = table(); finish(t); t.do('Mira', { type: 'endDay' });
+    t.set((s) => ({ ...s, players: { Mira: { ...s.players.Mira, hp: 10 } } }));
+    while (t.me().quest) t.do('Mira', { type: 'choose', at: t.me().quest.at, option }, () => luck);
+    assert.ok(t.me().people.some((x) => ['dood', 'vermist'].includes(x.status)), `${option} ${luck}`);
+    if (t.me().log.at(-1).text.includes('zakt in elkaar')) continue;
+    assert.equal(t.me().scars.length, 1); assert.equal(t.me().sinceScar, 0);
+  }
+});
+test('scène opent anders na slagen of falen', () => {
+  const open = (luck) => { const t = table(); finish(t); t.do('Mira', { type: 'endDay' }); t.do('Mira', { type: 'choose', at: 0, option: 0 }, () => luck); return t.me().log.at(-1).text; };
+  assert.match(open(0.9), /^Je handen trillen/); assert.match(open(0), /^Je hoort haar nog tellen/);
+});
+test('litteken verandert worpen blijvend', () => {
+  const p = { talents: { liegen: 3 }, scars: [{ weak: 'liegen', strong: 'volhouden' }] };
+  assert.deepEqual([bonusOf(p, 'liegen'), bonusOf(p, 'volhouden'), bonusOf({ talents: {} }, 'liegen')], [0, 2, 0]);
+});
+test('wereld van voor de littekens speelt gewoon door', () => {
+  const t = table();
+  t.set((s) => { const { people, scars, sinceScar, ...old } = s.players.Mira; return { ...s, players: { Mira: old } }; });
+  finish(t); t.do('Mira', { type: 'endDay' }); finish(t);
+  assert.equal(t.me().scars.length, 1);
+});
+test('opnieuw beginnen kan alleen als je alleen bent', () => {
+  const two = table(['Mira', 'Bram']); assert.throws(() => two.do('Mira', { type: 'restart' }), RuleError);
+  const t = table(); t.do('Mira', { type: 'restart' }); assert.deepEqual(t.read(), newWorld('t'));
 });
