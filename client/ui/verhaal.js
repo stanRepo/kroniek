@@ -11,7 +11,7 @@ function roll(l) {
   die.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2l25 14v28L30 58 5 44V16z" fill="${ok ? '#a9c96a' : '#ff7d5c'}"/><path d="M30 2L13 39h34zM13 39L5 16M47 39l8-23M13 39l17 19 17-19" fill="none" stroke="#10231f" stroke-opacity=".45" stroke-width="1.5"/><text x="30" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#10231f">${Number(d.die)}</text></svg>`;
   return el('div', { class: 'worp' + (ok ? ' gelukt' : '') }, die.firstChild, el('p', {},
     l.text ? `${l.text}, nog een kans: ` : `${TALENTS[d.talent].name}: `, el('b', {}, ok ? 'gelukt' : 'mislukt'), el('br'),
-    el('small', {}, `${d.die} + ${d.mod} = ${d.total}, nodig ${d.dc}`)));
+    el('small', {}, `${d.die} ${d.mod < 0 ? '−' : '+'} ${Math.abs(d.mod)} = ${d.total}, nodig ${d.dc}`)));
 }
 function entry(l) {
   if (l.kind === 'worp') return roll(l);
@@ -25,7 +25,7 @@ export function renderVerhaal({ me }) {
   for (const [id, n] of shown) if (!ids.has(id)) { n.remove(); shown.delete(id); }
   $('denkt')?.remove();
   let first = null;
-  for (const l of me.log) if (!shown.has(l.id)) { const n = entry(l); shown.set(l.id, n); box.append(n); if (l.kind !== 'systeem') first ??= n; }
+  for (const l of me.log) if (!shown.has(l.id)) { const n = entry(l); shown.set(l.id, n); box.append(n); if (l.kind === 'titel') first = n; else if (l.kind !== 'systeem') first ??= n; }
   if (me.pending) box.append(el('p', { id: 'denkt', class: 'denkt' }, me.pending.kind === 'quest' ? 'Er komt iets op je af. Dit kan een minuut duren…' : 'De wereld reageert…'));
   // Lees vanaf het begin van wat er nieuw is, niet vanaf het einde.
   if (first) box.scrollTop += first.getBoundingClientRect().top - box.getBoundingClientRect().top - 14;
@@ -34,7 +34,7 @@ export const resetVerhaal = () => { shown.clear(); $('verhaal').replaceChildren(
 
 const odds = (me, o) => {
   if (!o.dc) return 'lukt';
-  const c = (21 - o.dc + bonusOf(me.talents, o.talent)) / 20;
+  const c = (21 - o.dc + bonusOf(me, o.talent)) / 20;
   return c >= 0.7 ? 'goede kans' : c >= 0.45 ? 'onzeker' : 'gevaarlijk';
 };
 

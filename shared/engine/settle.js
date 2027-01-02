@@ -9,7 +9,7 @@ export function settle(s, playerId, act, random, entries) {
   const p = s.players[playerId], out = [...entries];
   let success = true, used = null;
   if (act.talent && act.dc) {
-    const bonus = bonusOf(p.talents, act.talent);
+    const bonus = bonusOf(p, act.talent);
     let roll = check(bonus, act.dc, random);
     out.push({ kind: 'worp', text: '', data: { talent: act.talent, ...roll } });
     // Een vaardigheid geeft één nieuwe kans per quest of dag.

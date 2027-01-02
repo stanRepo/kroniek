@@ -3,3 +3,5 @@
 .feit form,#praat{display:grid;gap:10px;padding-top:10px}
 #berichten p{margin-bottom:8px}
 #weg div{border-top:1px solid var(--line);padding:10px 0}
+.mens.dood b{text-decoration:line-through;color:var(--soft)}.mens.vermist,.mens.vijand{color:var(--hot)}
+#dossier h2{padding-top:16px}

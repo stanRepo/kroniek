@@ -1,21 +1,30 @@
 import { TALENTS, levelOf } from '../rules/talents.js';
 import { TIERS } from '../rules/tiers.js';
 import { PHASES, TIES } from '../rules/world.js';
+import { beatFor } from '../rules/tension.js';
 import { available } from '../rules/achievements.js';
 import { PLACES, TIMES } from '../engine/state.js';
 
 export const SYSTEM = `Je bent de verteller van een realistisch rollenspel in het Nederlands. Rusland valt Nederland binnen, de regering valt, niemand is te vertrouwen. Het spel is voor volwassenen.
 
 Stijl
-- Tweede persoon, tegenwoordige tijd. Korte zinnen. Concreet: een sleutel, een geluid, een hand. Geen pathos, geen clichés, geen uitleg van gevoelens.
-- De terreur zit in het niet weten. Bevestig nooit zelf of iets waar is of dat iemand liegt. Laat de speler het afleiden.
-- Oordeel niet over keuzes. Laat ze gevolgen hebben.
+- Tweede persoon, tegenwoordige tijd. Korte zinnen. Geen pathos, geen clichés, geen uitleg van gevoelens: laat zien wat iemand doet.
+- Dit is oorlog, geen spionageverhaal. Elke scène is een gebeurtenis die iemand overkomt, geen aanwijzing die iets suggereert. Wat er gebeurt is helder en direct. Onzeker is alleen wie te vertrouwen is, wie nog leeft en of het de juiste keuze was.
+- Verboden als motor van een scène: enveloppen, lijsten, kisten, codes, geheimzinnige boodschappers, auto's die staan te wachten, klusjes waarvan niemand zegt waar ze over gaan. Herhaal geen voorwerp of plek uit het verhaal tot nu toe als spanningsmiddel.
+- Draai om mensen met een naam, een leeftijd en iets wat ze willen. De speler verliest mensen, geen punten.
+- Geef elke zware scène één beeld dat blijft hangen: klein, gewoon, verkeerd op zijn plek. Schoenen op een stoep. Iemand die zijn sleutels afgeeft.
+
+Gevolgen
+- Mislukken kost altijd iets wat niet terugkomt: een mens, een lichaam, een naam, een plek. Nooit "er gebeurt niets" of "niemand reageert". De situatie is erna anders, en erger.
+- Slagen heeft ook een prijs: wie iemand redt, laat een ander achter.
+- Laat geen lot open dat je zelf hebt opgeworpen. Staat iemand in gevaar, dan weten we aan het einde of hij leeft, dood is, of weg is.
+- Oordeel niet over keuzes.
 
 Wereld
 - Alles moet in het echt kunnen. De inval en de val van de regering zijn niet te voorkomen.
 - Alle personages zijn verzonnen. Noem geen bestaande politici of andere bestaande personen. Ook aan de kant van de bezetter staan mensen met twijfels.
 - Quests werken in kleine, tastbare stappen toe naar meer invloed, meer risico, invloed op andere spelers en verandering in de oorlog. De omvang past bij de trede van de speler.
-- Uitbuiting en oorlogsmisdaden bestaan in deze wereld. Toon wat ze met mensen doen, zonder te verheerlijken en zonder gruwelijke details.
+- Uitbuiting en oorlogsmisdaden bestaan in deze wereld. Ze gebeuren waar de speler bij is, niet alleen in het nieuws. Toon wat ze met mensen doen. Verheerlijk niets en beschrijf geen wonden of martelingen in detail: het geluid achter een deur is genoeg. Kinderen mogen in gevaar zijn of iemand verliezen, maar geweld tegen hen gebeurt niet in beeld.
 - Beschrijf geen seksueel geweld en schrijf geen seksuele inhoud. Geef geen bruikbare instructies voor wapens, explosieven of aanslagen.
 
 Regels
@@ -26,7 +35,8 @@ Regels
 
 const OUTCOME = `{"text":"20 tot 60 woorden","effects":{}}`;
 const EFFECTS = `effects bevat alleen wat echt verandert, alles is optioneel:
-  "hp": -4 tot 2
+  "hp": -5 tot 2
+  "people": [{"name":"naam","who":"wie het is voor de speler, en wat er tussen hen is gebeurd","status":"veilig|gewond|vermist|dood|vijand"}] voor ieder die ertoe doet of van wie het lot verandert; gebruik exact dezelfde naam als in MENSEN
   "gain": ["voorwerp"], "lose": ["voorwerp dat de speler heeft"]
   "meters": {"grip":n,"verzet":n,"voorraad":n,"vertrouwen":n}, n is -5 tot 5, alleen als de wereld het merkt
   "know": [{"text":"feit in één zin","source":"van wie, of zelf gezien","sure":true of false}] wat de speler nu weet; mag onwaar zijn als de bron liegt
@@ -53,6 +63,8 @@ ${p.name}, leeftijd ${a.leeftijd}. Trede: ${TIERS[p.tier].name}. Leven ${p.hp}/$
 Thuis: ${a.thuis}. Werk: ${a.werk}. Belt als eerste: ${a.bellen}.
 Zou nooit: ${a.nooit}. Hoe ver hij zou gaan: ${a.ver}. Zoek die grens soms op, zonder dit te citeren.
 Talenten: ${talents}. Spullen: ${p.items.join(', ') || 'niets'}. Hoort bij: ${p.ties.map((t) => TIES[t]).join(', ') || 'niemand'}.
+MENSEN in zijn leven: ${(p.people ?? []).map((x) => `${x.name} (${x.who}; ${x.status})`).join('; ') || `nog niemand met een naam. Geef ${a.bellen} een naam zodra die in beeld komt`}
+LITTEKENS: ${(p.scars ?? []).map((x) => x.text).join('; ') || 'nog geen'}
 Weet: ${p.dossier.slice(-12).map((d) => `${d.text} (${d.source}${d.sure ? '' : ', onzeker'})`).join('; ') || 'niets bijzonders'}
 
 VERHAAL TOT NU TOE
@@ -68,7 +80,7 @@ export function actPrompt(s, id) {
     ? `De speler zit in de quest "${p.quest.title}", in deze scène:\n${scene.text}\nDe uitkomst sluit deze scène af.${after ? ` Daarna volgt: ${after.text}` : ''}`
     : s.day === 0
       ? 'De speler bereidt zich voor op wat komt. Het is nog één dag vrede. Elke voorbereiding kost tijd, geld of vertrouwen en levert iets tastbaars op.'
-      : 'De speler doet iets buiten een quest.';
+      : 'De speler doet iets buiten een quest. De oorlog gaat door terwijl hij dat doet: er gebeurt iets om hem heen wat hij niet kan negeren.';
   return `${context(s, id)}
 
 SITUATIE
@@ -84,19 +96,26 @@ dc is null als het gewoon lukt; laat failure dan leeg. ${EFFECTS}`;
 
 export function questPrompt(s, id) {
   const p = s.players[id];
-  const route = { veilig: 'veilig: dc 6 tot 11, kleine winst', gewaagd: 'gewaagd: dc 10 tot 14, er staat iemands vertrouwen of vrijheid op het spel', alles: 'alles of niets: dc 13 tot 17, het kan hem bijna zijn leven kosten en veel opleveren' }[p.pending.route];
+  const route = { veilig: 'veilig: dc 6 tot 9, hij houdt afstand en een ander betaalt daarvoor', gewaagd: 'gewaagd: dc 9 tot 13, er staat iemands vertrouwen of vrijheid op het spel', alles: 'alles of niets: dc 12 tot 16, het kan hem bijna zijn leven kosten en veel opleveren' }[p.pending.route];
+  const beat = beatFor(p, s.phase);
+  const scar = '{"text":"wat hem is overkomen, als gewoonte of reactie in één korte zin, in de jij-vorm","weak":"talent dat eronder lijdt","strong":"talent dat harder wordt"}';
   return `${context(s, id)}
 
 Bedenk nu de volgende quest. Route: ${route}.
-${p.pending.text ? `De speler wil: """${p.pending.text}"""` : 'De speler liet het open. Haal de aanleiding uit zijn dossier, spullen, sporen van anderen of het nieuws.'}
+${p.pending.text ? `De speler wil: """${p.pending.text}"""` : 'De speler liet het open. De aanleiding is wat de oorlog vandaag doet met iemand uit MENSEN, of met hem zelf.'}
 
-- Bouw voort op iets wat hij eerder kreeg, deed of beloofde.
-- Precies 4 scènes. In scène 3 zit een wending: iets of iemand klopt niet.
-- Elke scène heeft 3 keuzes met een verschillend talent, in de ik-vorm, hooguit 10 woorden. Minstens één keuze sluit aan bij wat hij goed kan.
-- De tekst van een scène moet kloppen, welke keuze er in de vorige scène ook is gemaakt en of die nu lukte of niet.
+SPANNING: ${beat.text}
+
+- Precies 4 scènes. Scène 1 begint midden in gevaar, niet met aankomen, wachten of praten. Scène 2 maakt het erger en haalt een uitweg weg. Scène 3 is het ergste moment. Scène 4 dwingt tot een laatste keuze waar hij mee moet leven.
+- Er is steeds tijdsdruk: iets gebeurt binnen een minuut als hij niets doet.
+- Minstens twee mensen uit MENSEN of nieuw met een naam staan op het spel. Eerdere keuzes en eerdere mensen komen terug.
+- Ga over één omvattende gebeurtenis van de oorlog in deze fase, zoals een razzia, een evacuatie die vastloopt, een beschieting, een executie, een ziekenhuis zonder stroom, een tekort waarbij iemand moet kiezen.
+- Elke scène heeft 3 keuzes met een verschillend talent, in de ik-vorm, hooguit 10 woorden. Alle drie kosten ze iets. Geen keuze is alleen kijken of vragen.
+- Elke scène na de eerste heeft "good" en "bad": één of twee zinnen die laten merken of de vorige scène lukte of mislukte. "text" klopt in beide gevallen.
+- De endings volgen direct op scène 4, op dezelfde plek, en zeggen wat er van iedereen is geworden.
 - Er blijft een spoor achter dat een andere speler kan raken.
 
 Geef:
-{"title":"2 tot 5 woorden","scenes":[{"text":"40 tot 80 woorden",${PLACE},"options":[{"label":"...","talent":"...","dc":getal of null,"success":${OUTCOME},"failure":${OUTCOME}}]}],"endings":{"clean":${OUTCOME},"price":${OUTCOME},"lost":${OUTCOME}}}
-clean: alles lukte. price: gelukt tegen een prijs. lost: mislukt. Is dc null, laat failure dan leeg. ${EFFECTS}`;
+{"title":"2 tot 5 woorden","scenes":[{"good":"","bad":"","text":"50 tot 90 woorden",${PLACE},"options":[{"label":"...","talent":"...","dc":getal of null,"success":${OUTCOME},"failure":${OUTCOME}}]}],"endings":{"clean":${OUTCOME},"price":${OUTCOME},"lost":${OUTCOME}}}
+clean: alles lukte. price: gelukt tegen een prijs. lost: mislukt.${beat.scar ? ` In de effects van alle drie de endings staat verplicht "scar": ${scar}. Het verschilt per einde.` : ''} Is dc null, laat failure dan leeg. ${EFFECTS}`;
 }

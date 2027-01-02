@@ -1,5 +1,6 @@
 import { LIMITS, RuleError } from '../state.js';
 import { free } from '../guards.js';
+import { invasionQuest } from '../invasion.js';
 import { nextDay } from '../../rules/world.js';
 export const type = 'endDay';
 /** Demo: een dag eindigt zodra iedereen die nu speelt klaar is. Niet gekoppeld aan echte tijd. */
@@ -9,5 +10,9 @@ export function decide(s, _intent, { playerId, now }) {
   const waiting = Object.values(s.players).filter((o) => o.id !== playerId && o.readyDay !== s.day && now - o.seen < LIMITS.activeMs);
   const ready = { type: 'dayReady', playerId, now };
   if (waiting.length) return [ready];
-  return [ready, { type: 'dayPassed', ...nextDay(s, Math.max(...Object.values(s.players).map((o) => o.tier))) }];
+  const all = Object.values(s.players);
+  const next = { type: 'dayPassed', ...nextDay(s, Math.max(...all.map((o) => o.tier))) };
+  // De inval overkomt iedereen die niet midden in iets anders zit.
+  const invasion = s.phase === 0 ? all.filter((o) => !o.quest && !o.pending).map((o) => ({ type: 'questStarted', playerId: o.id, quest: invasionQuest(o.answers) })) : [];
+  return [ready, next, ...invasion];
 }

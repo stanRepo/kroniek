@@ -1,4 +1,4 @@
-import { LIMITS, addDossier, withLog, withPlayer } from '../state.js';
+import { LIMITS, addDossier, addPeople, withLog, withPlayer } from '../state.js';
 import { moveMeters } from '../../rules/world.js';
 export const type = 'outcome';
 /** Verwerkt een al gecontroleerde uitkomst (zie dm/reply.js) in speler en wereld. */
@@ -15,7 +15,8 @@ export const reduce = (s, { playerId, entries, effects: e, talents, used }) => {
       place: e.place ? { ...p.place, ...e.place } : p.place,
       achievements: earned ? [...p.achievements, e.achievement] : p.achievements,
     };
-    return withLog(addDossier(q, e.know, s.day), [...entries, ...(earned ? [{ kind: 'achievement', text: e.achievement }] : [])]);
+    if (e.scar) { q.scars = [...(p.scars ?? []), { ...e.scar, day: s.day }].slice(-LIMITS.scars); q.sinceScar = -1; } // de lopende quest telt zelf niet mee
+    return withLog(addPeople(addDossier(q, e.know, s.day), e.people ?? [], s.day), [...entries, ...(e.scar ? [{ kind: 'litteken', text: e.scar.text }] : []), ...(earned ? [{ kind: 'achievement', text: e.achievement }] : [])]);
   });
   return { ...next, meters: moveMeters(s.meters, e.meters), traces: e.trace ? [...s.traces, { by: playerId, day: s.day, text: e.trace }].slice(-LIMITS.traces) : s.traces };
 };

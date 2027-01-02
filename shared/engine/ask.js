@@ -16,7 +16,7 @@ export async function answer(table, playerId, askAi, { random = Math.random, onE
   for (let attempt = 1; ; attempt++) {
     try {
       const text = await askAi(SYSTEM, quest ? questPrompt(s, playerId) : actPrompt(s, playerId), pending.kind);
-      const reply = quest ? parseQuest(text, s, playerId) : parseAct(text, s, playerId);
+      const reply = quest ? parseQuest(text, s, playerId, attempt === 1) : parseAct(text, s, playerId);
       await commit((t) => (quest ? [{ type: 'questStarted', playerId, quest: reply }] : settle(t, playerId, reply, random, [])));
       return;
     } catch (err) {
