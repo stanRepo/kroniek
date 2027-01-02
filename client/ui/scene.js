@@ -55,3 +55,17 @@ export function renderScene({ day, phase, me }) {
   const key = terrain + time;
   if (key !== drawn) { drawn = key; $('picture').innerHTML = sceneSvg(terrain, time); } // alleen eigen tekening, geen spelerstekst
 }
+
+const FOLDED = 'kroniek-afbeelding-dicht';
+/** Klapt de afbeelding in tot een smalle balk. De keuze blijft op dit apparaat bewaard. */
+export function startScene() {
+  const show = (folded) => { $('scene').classList.toggle('dicht', folded); $('fold').setAttribute('aria-expanded', String(!folded)); };
+  let folded = false;
+  try { folded = localStorage.getItem(FOLDED) === '1'; } catch { /* opslag kan uitstaan */ }
+  show(folded);
+  $('fold').onclick = () => {
+    folded = !folded;
+    show(folded);
+    try { localStorage.setItem(FOLDED, folded ? '1' : '0'); } catch { /* dan alleen voor nu */ }
+  };
+}
