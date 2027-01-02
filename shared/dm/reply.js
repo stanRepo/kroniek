@@ -1,51 +1,77 @@
-import { STATS } from '../rules/archetypes.js';
-import { CANON_KINDS, LIMITS, TERRAINS, TIMES, clean } from '../engine/state.js';
+import { LIMITS, PLACES, TIMES, clean } from '../engine/state.js';
+import { isTalent } from '../rules/talents.js';
+import { METERS, TIES } from '../rules/world.js';
+import { available } from '../rules/achievements.js';
 
-const clampInt = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v)) || 0));
-const story = (v) => String(v ?? '').replace(/\r/g, '').trim().slice(0, LIMITS.narration);
+const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v)) || 0));
+const list = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+const story = (v) => String(v ?? '').replace(/\r/g, '').trim().slice(0, LIMITS.story);
+const unreadable = (m) => Object.assign(new Error(m), { unreadable: true });
 
-/** Haalt het JSON-object uit de tekst van het model en houdt alleen geldige velden over. */
-export function parseReply(text) {
+function json(text) {
   const from = text.indexOf('{'), to = text.lastIndexOf('}');
-  if (from < 0 || to < from) throw new Error('Geen JSON in de DM-reactie');
-  const raw = JSON.parse(text.slice(from, to + 1));
-  if (raw.check && Object.hasOwn(STATS, raw.check.stat)) {
-    return { check: { stat: raw.check.stat, dc: clampInt(raw.check.dc, 5, 20), reason: clean(raw.check.reason, 160) } };
-  }
-  return {
-    narration: story(raw.narration),
-    suggestions: (Array.isArray(raw.suggestions) ? raw.suggestions : []).map((s) => clean(s, 80)).filter(Boolean).slice(0, 3),
-    effects: (Array.isArray(raw.effects) ? raw.effects : []).filter((e) => e && typeof e === 'object').slice(0, 8),
-  };
+  if (from < 0 || to < from) throw unreadable('Geen JSON in het antwoord');
+  try { return JSON.parse(text.slice(from, to + 1)); } catch (e) { throw unreadable('Ongeldige JSON: ' + e.message); }
 }
 
-/** De AI stelt voor, de code beslist: onbekende spelers, types en te grote waarden vallen af. */
-export function eventsFromReply(state, reply) {
-  const out = [];
-  const find = (n) => Object.values(state.players).find((p) => p.name.toLowerCase() === clean(n, LIMITS.name).toLowerCase());
-  const names = new Set(state.canon.map((c) => c.name.toLowerCase()));
-  let canon = 0;
-  for (const e of reply.effects) {
-    const p = find(e.player);
-    if (e.type === 'hp' && p) {
-      const delta = clampInt(e.delta, -10, 10);
-      if (delta) out.push({ type: 'hpChanged', playerId: p.id, delta });
-    } else if (e.type === 'item' && p) {
-      const add = clean(e.add, 60), remove = clean(e.remove, 60);
-      if (add || remove) out.push({ type: 'itemsChanged', playerId: p.id, add: add ? [add] : [], remove: remove ? [remove] : [] });
-    } else if (e.type === 'scene') {
-      const scene = {};
-      if (clean(e.title, 60)) scene.title = clean(e.title, 60);
-      if (TERRAINS.includes(e.terrain)) scene.terrain = e.terrain;
-      if (TIMES.includes(e.time)) scene.time = e.time;
-      if (Object.keys(scene).length) out.push({ type: 'sceneChanged', scene });
-    } else if (e.type === 'canon' && Object.hasOwn(CANON_KINDS, e.kind) && canon < 2) {
-      const name = clean(e.name, LIMITS.name), text = clean(e.text, LIMITS.canonText);
-      if (name && text && !names.has(name.toLowerCase())) {
-        names.add(name.toLowerCase()); canon++;
-        out.push({ type: 'canonAdded', kind: e.kind, name, text, by: 'Dungeonmaster' });
-      }
-    }
-  }
-  return [{ type: 'narrated', text: reply.narration, suggestions: reply.suggestions }, ...out];
+function place(v) {
+  if (!v || typeof v !== 'object') return null;
+  const out = {};
+  if (clean(v.title, 40)) out.title = clean(v.title, 40);
+  if (PLACES.includes(v.terrain)) out.terrain = v.terrain;
+  if (TIMES.includes(v.time)) out.time = v.time;
+  return Object.keys(out).length ? out : null;
+}
+
+/** De AI stelt voor, de code beslist: alles wat niet bestaat of te groot is, valt af. */
+function outcome(v, allowed, reach) {
+  const e = v?.effects && typeof v.effects === 'object' ? v.effects : {};
+  const meters = {};
+  for (const k of Object.keys(METERS)) { const n = int(e.meters?.[k], -reach, reach); if (n) meters[k] = n; }
+  return {
+    text: story(v?.text),
+    effects: {
+      hp: int(e.hp, -4, 2), meters,
+      gain: list(e.gain, 2).map((i) => clean(i, 60)).filter(Boolean),
+      lose: list(e.lose, 2).map((i) => clean(i, 60)).filter(Boolean),
+      know: list(e.know, 2).map((k) => ({ text: clean(k?.text, LIMITS.fact), source: clean(k?.source, 60) || 'onbekend', sure: k?.sure === true })).filter((k) => k.text),
+      tie: typeof e.tie === 'string' && Object.hasOwn(TIES, e.tie) ? e.tie : null,
+      trace: clean(e.trace, LIMITS.fact), place: null,
+      achievement: allowed.has(e.achievement) ? e.achievement : null,
+    },
+  };
+}
+/** Wat deze speler kan behalen, en hoe hard hij de wereld kan raken: groter per trede. */
+const limits = (s, id) => { const p = s.players[id]; return [new Set(available(p.tier, s.phase, p.achievements).map(([n]) => n)), 2 + p.tier * 2]; };
+
+function risk(v, success, failure) {
+  const talent = isTalent(v?.talent) ? v.talent : null;
+  // Zonder tekst voor falen kan er ook niet gefaald worden.
+  const dc = talent && failure.text && Number(v.dc) ? int(v.dc, 6, 18) : null;
+  return { talent, dc, success, failure };
+}
+
+export function parseAct(text, s, id) {
+  const v = json(text), l = limits(s, id);
+  const ok = outcome(v.success, ...l), bad = outcome(v.failure, ...l);
+  if (!ok.text) throw unreadable('Uitkomst zonder tekst');
+  ok.effects.place = place(v.place); bad.effects.place = place(v.place);
+  // Elke prompt is evenveel waard: altijd precies drie talentpunten.
+  const talents = list(v.talents, 3).filter(isTalent);
+  if (!talents.length) talents.push(isTalent(v.talent) ? v.talent : 'volhouden');
+  while (talents.length < 3) talents.push(talents[0]);
+  return { ...risk(v, ok, bad), talents };
+}
+
+export function parseQuest(text, s, id) {
+  const v = json(text), l = limits(s, id);
+  const scenes = list(v.scenes, 6).map((c) => ({
+    text: story(c?.text), place: place(c?.place),
+    options: list(c?.options, 4).map((x) => ({ label: clean(x?.label, 90), ...risk(x, outcome(x?.success, ...l), outcome(x?.failure, ...l)) })).filter((x) => x.label && x.success.text),
+  }));
+  const title = clean(v.title, 60);
+  if (!title || scenes.length < 2 || scenes.some((c) => !c.text || c.options.length < 2)) throw unreadable('Onvolledige quest');
+  const endings = Object.fromEntries(['clean', 'price', 'lost'].map((k) => [k, outcome(v.endings?.[k], ...l)]));
+  if (Object.values(endings).some((e) => !e.text)) throw unreadable('Quest zonder einde');
+  return { title, scenes, endings };
 }

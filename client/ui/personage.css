@@ -1,13 +1,7 @@
-#groep h2{font-size:20px}
-.held{padding:14px 0;border-bottom:1px solid var(--line)}
-.held p,.held small{color:var(--soft);font-size:15px}
-.leven{height:8px;border-radius:4px;background:#3b2a25;margin:8px 0 4px;overflow:hidden}
-.leven i{display:block;height:100%;background:var(--hot)}
-#join{display:grid;gap:12px;max-height:62vh;overflow-y:auto}
-#join fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-#join legend{color:var(--soft);font-size:15px;padding:0}
-#join .rol{position:relative;display:block;background:var(--raise);border:2px solid transparent;border-radius:8px;padding:8px 12px;color:var(--ink);line-height:1.25;cursor:pointer}
-#join .rol:has(:checked){border-color:var(--hot)}
-#join .rol:has(:focus-visible){outline:2px solid var(--moss)}
-#join .rol input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}
-#join .rol b{display:block;font-size:17px}#join .rol span{color:var(--soft);font-size:14px}
+#jij h3,#groep h3{margin:22px auto 6px;font-size:18px}
+#jij h2,#groep h2,#dossier h2{font-size:24px}
+.zacht,#jij small,#dossier small,#groep small{color:var(--soft);font-size:15px}
+.balk{height:8px;border-radius:4px;background:#2a3f38;margin:6px auto;overflow:hidden}
+.balk i{display:block;height:100%;background:var(--hot)}
+.talent{margin:0 auto 12px}.talent .balk i{background:var(--moss)}
+#jij p{margin-bottom:6px}

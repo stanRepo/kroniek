@@ -1,3 +1,4 @@
+import { PHASES } from '../shared/rules/world.js';
 import { $ } from './dom.js';
 
 // [lucht boven, lucht onder, verste laag, midden, voorgrond, licht]
@@ -28,27 +29,29 @@ const LAND = {
     ${Array.from({ length: 26 }, (_, i) => pine(i * 41, 232 + (i % 3) * 6, 90 + ((i * 37) % 50), mid)).join('')}
     <path fill="${near}" d="M0 300v-60q260-20 480 20t520-24v64z"/>
     ${[30, 110, 205, 800, 880, 965].map((x, i) => pine(x, 292, 190 + ((i * 53) % 60), near)).join('')}`,
-  berg: ([, , far, mid, near, light]) => `<path fill="${far}" d="M0 300V190L150 90 260 170 430 40 610 180 740 80 1000 210V300z"/>
-    <path fill="${light}" opacity=".8" d="M430 40l-62 58 34-8 20 20 24-22 46 22zM740 80l-40 32 30-4 22 16 34-16z"/>
-    <path fill="${mid}" d="${ridge(225, 60, 250, 4)}"/><path fill="${near}" d="M0 300v-50q300 30 560-4t440 14v40z"/>${pine(90, 282, 80, near)}${pine(900, 282, 96, near)}${pine(945, 290, 70, near)}`,
-  stad: ([, , far, mid, near]) => `<path fill="${far}" d="${ridge(200, 30, 260, 1)}"/>
+  straat: ([, , far, mid, near]) => `<path fill="${far}" d="${ridge(200, 30, 260, 1)}"/>
     ${Array.from({ length: 15 }, (_, i) => house(i * 70 - 10, 250, 62, 40 + ((i * 47) % 60), mid, i % 4 === 1)).join('')}
-    <path fill="${mid}" d="M520 250V110h-6V92h12v8h10v-8h12v8h10v-8h12v18h-6v140z"/>
+    <path fill="${mid}" d="M520 250V120l24-84 24 84v130z"/>
     ${Array.from({ length: 11 }, (_, i) => house(i * 98 - 30, 310, 92, 34 + ((i * 31) % 40), near, i % 3 === 0)).join('')}`,
-  grot: () => `<rect width="1000" height="300" fill="#16302f"/><ellipse class="gloed" cx="560" cy="200" rx="250" ry="110" fill="#3f7468"/><ellipse cx="560" cy="215" rx="150" ry="70" fill="#8fb59a" opacity=".6"/>
-    <path fill="#0a1815" d="M0 0h1000v60l-60 60-30-70-70 110-50-120-90 60-60-50-80 90-50-100-90 130-60-120-90 90-60-70-100 130-110-90zM0 300v-60l90-40 60 60 120-20 90 34 160-10 140 12 90-60 60 40 100-50 90 60v34z"/>`,
+  binnen: ([, , far, mid, near]) => `<path fill="${far}" d="${ridge(210, 20, 180, 1)}"/>${[330, 395, 470, 560, 625].map((x, i) => house(x, 232, 54, 30 + ((i * 29) % 34), mid, i === 3)).join('')}
+    <path fill="${near}" fill-rule="evenodd" d="M0 0h1000v300H0zM300 40v190h400V40z"/><path stroke="${near}" stroke-width="9" d="M500 40v190M300 120h400"/>
+    <path fill="#0a1815" d="M280 230h440v12H280zM60 300v-66h150v66zM80 234v-18h60v18z"/><path fill="#0a1815" d="M820 300V150h8v150zM800 150l12-34h24l12 34z"/><circle class="gloed" cx="824" cy="156" r="7" fill="#ffc46b"/>`,
+  schuilplaats: () => `<rect width="1000" height="300" fill="#0e201d"/><path fill="#21443c" d="M500 60L250 300h500z" class="gloed"/><path stroke="#0a1815" stroke-width="4" d="M500 0v52"/><path fill="#0a1815" d="M470 62l16-16h28l16 16z"/><circle class="gloed" cx="500" cy="66" r="9" fill="#ffe0a0"/>
+    <path fill="#0a1815" d="M90 110h190v8H90zM90 180h190v8H90zM90 250h190v8H90zM110 84h22v26h-22zM140 90h18v20h-18zM200 150h30v30h-30zM120 156h40v24h-40zM700 300v-70h160v70zM720 230v-34h60v34z"/><path fill="#0a1815" d="M430 300v-40q0-16 14-16t14 16v40zM560 300v-34q0-14 12-14t12 14v34z"/>`,
 };
 
 export function sceneSvg(terrain, time) {
   const c = SKY[time] ?? SKY.schemer, night = time === 'nacht';
   const stars = night ? Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 197) % 1000}" cy="${(i * 61) % 150}" r="${1 + (i % 3) * 0.5}" fill="${c[5]}"/>`).join('') : '';
   return `<svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="lucht" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset=".75" stop-color="${c[1]}"/></linearGradient></defs>
-    <rect width="1000" height="300" fill="url(#lucht)"/>${stars}<circle cx="255" cy="${time === 'dag' ? 60 : night ? 70 : 140}" r="${night ? 24 : 34}" fill="${c[5]}"/>${(LAND[terrain] ?? LAND.water)(c)}</svg>`;
+    <rect width="1000" height="300" fill="url(#lucht)"/>${stars}<circle cx="255" cy="${time === 'dag' ? 60 : night ? 70 : 140}" r="${night ? 24 : 34}" fill="${c[5]}"/>${(LAND[terrain] ?? LAND.straat)(c)}</svg>`;
 }
 
 let drawn = '';
-export function renderScene({ scene }) {
-  $('sceneTitle').textContent = scene.title;
-  const key = scene.terrain + scene.time;
-  if (key !== drawn) { drawn = key; $('picture').innerHTML = sceneSvg(scene.terrain, scene.time); } // alleen eigen tekening, geen spelerstekst
+export function renderScene({ day, phase, me }) {
+  const { title, terrain, time } = me.place;
+  $('sceneTitle').textContent = title;
+  $('when').textContent = `Dag ${day}, ${PHASES[phase].toLowerCase()}`;
+  const key = terrain + time;
+  if (key !== drawn) { drawn = key; $('picture').innerHTML = sceneSvg(terrain, time); } // alleen eigen tekening, geen spelerstekst
 }

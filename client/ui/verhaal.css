@@ -6,11 +6,21 @@
 #verhaal .worp svg{flex:none;width:58px;height:58px}
 #verhaal .worp b{color:var(--hot)}#verhaal .worp.gelukt b{color:var(--moss)}
 #verhaal .worp p{line-height:1.35}#verhaal .worp small{color:var(--soft);font-size:15px}
-#verhaal .systeem,#verhaal .wereld,#verhaal .denkt{color:var(--soft);font-size:15px;text-align:center}
-#verhaal .wereld b{color:var(--moss)}
+#verhaal .systeem,#verhaal .denkt{color:var(--soft);font-size:15px;text-align:center}
+#verhaal .nieuws{color:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+#verhaal .dag{font:500 34px/1.1 "Grenze Gotisch",Georgia,serif;padding-top:14px}
+#verhaal .titel{font-size:22px;font-weight:700;padding-top:10px}
+#verhaal .gewonnen{color:var(--moss);font-weight:700;text-align:center}
+#verhaal .achievement{text-align:center;color:var(--soft);font-size:15px}#verhaal .achievement b{display:block;color:var(--hot);font-size:18px}
 #verhaal .denkt{animation:gloed 1.6s ease-in-out infinite}
-#bar{background:var(--deep);padding:10px max(12px,4vw) max(10px,env(safe-area-inset-bottom,0px))}
+#bar{background:var(--deep);padding:10px max(12px,4vw) max(10px,env(safe-area-inset-bottom,0px));max-height:56vh;overflow-y:auto}
 #bar>*{max-width:760px;margin-inline:auto}
-#ideas{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
-#ideas button{flex:none;font-size:15px;color:var(--soft)}
+#bar h2{font-size:18px}
+#keuzes{display:grid;gap:8px;padding-bottom:10px}
+#act textarea{flex:1}
+#keuzes button{text-align:left;line-height:1.25}
+#keuzes small{display:block;color:var(--soft);font-size:14px}
 #act{display:flex;gap:8px;align-items:end}
+#onder{display:flex;gap:8px;align-items:center;padding-top:8px;font-size:15px;color:var(--soft)}
+#onder span{flex:1}
+#routes{display:grid;gap:10px}

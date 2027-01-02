@@ -1,47 +1,123 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { apply, decide } from './engine.js';
-import { playTurn } from './turn.js';
-import { newState, RuleError, LIMITS } from './state.js';
+import { answer } from './ask.js';
+import { firstQuest } from './first-quest.js';
+import { DAY_POINTS, LIMITS, newWorld, RuleError, view } from './state.js';
+import { BY_PHASE, BY_TIER } from '../rules/achievements.js';
+import { isTalent } from '../rules/talents.js';
+import { nextDay } from '../rules/world.js';
 
-const ctx = (playerId, now = 1000) => ({ playerId, now, id: 't' + now });
-function table() {
-  let s = newState('t');
-  const t = { read: () => s, transact: (fn) => (s = apply(s, fn(s))), do: (i, c) => t.transact((x) => decide(x, i, c)) };
-  t.do({ type: 'join', name: 'Mira', archetype: 'sluiper' }, ctx('p1'));
+const answers = { naam: 'Mira', leeftijd: '31', thuis: 'bovenwoning', werk: 'verpleegkundige', bellen: 'mijn broer', nooit: 'iemand verraden', ver: 'ver' };
+function table(names = ['Mira']) {
+  let s = newWorld('t'), now = 1000;
+  const t = {
+    read: () => s, transact: (fn) => (s = apply(s, fn(s))), set: (fn) => (s = fn(s)), later: (ms) => (now += ms),
+    do: (id, intent, random = () => 0.9) => t.transact((x) => decide(x, intent, { playerId: id, now, id: 'i' + Math.random(), random })),
+    me: (id = 'Mira') => s.players[id],
+  };
+  for (const naam of names) t.do(naam, { type: 'start', answers: { ...answers, naam } });
   return t;
 }
-test('beurt met worp: DM wordt twee keer gevraagd en de beurt sluit', async () => {
-  const t = table(); t.do({ type: 'act', text: 'Ik klim' }, ctx('p1'));
-  const rolls = [];
-  await playTurn(t, async (_s, roll) => { rolls.push(roll); return roll ? { narration: 'Boven!', suggestions: [], effects: [] } : { check: { stat: 'behendigheid', dc: 10, reason: 'glad' } }; }, { random: () => 0.5 });
-  assert.equal(rolls[1].total, 14);
-  assert.equal(t.read().turn, null);
-  assert.deepEqual(t.read().log.slice(-3).map((l) => l.kind), ['actie', 'worp', 'dm']);
-});
-test('tweede zet wacht op de eerste, een vastgelopen beurt verloopt', () => {
-  const t = table(); t.do({ type: 'act', text: 'een' }, ctx('p1', 1000));
-  assert.throws(() => t.do({ type: 'act', text: 'twee' }, ctx('p1', 2000)), RuleError);
-  t.do({ type: 'act', text: 'drie' }, ctx('p1', 1000 + LIMITS.turnMs));
-  assert.equal(t.read().turn.text, 'drie');
-});
-test('fout van de DM geeft de beurt vrij', async () => {
-  const t = table(); t.do({ type: 'act', text: 'x' }, ctx('p1'));
-  await playTurn(t, async () => { throw new Error('stuk'); });
-  assert.equal(t.read().turn, null);
-});
-test('laat antwoord op een verlopen beurt verandert niets', async () => {
-  const t = table(); t.do({ type: 'act', text: 'oud' }, ctx('p1'));
-  await playTurn(t, async () => { t.do({ type: 'act', text: 'nieuw' }, ctx('p1', 999999)); return { narration: 'te laat', suggestions: [], effects: [] }; });
-  assert.equal(t.read().turn.text, 'nieuw');
-});
-test('bijdrage van een speler wordt wereldkennis, dubbele naam niet', () => {
-  const t = table(); const c = { type: 'contribute', kind: 'plek', name: 'Zouttoren', text: 'Scheef en leeg.' };
-  t.do(c, ctx('p1')); assert.equal(t.read().canon.at(-1).by, 'Mira');
-  assert.throws(() => t.do(c, ctx('p1')), RuleError);
-});
-test('zonder personage geen zet, en vreemde intenties worden geweigerd', () => {
+const finish = (t, id = 'Mira', random) => { while (t.me(id).quest) t.do(id, { type: 'choose', at: t.me(id).quest.at, option: 0 }, random); };
+
+test('van interview naar volbrachte eerste quest, zonder AI en zonder punten', () => {
   const t = table();
-  assert.throws(() => t.do({ type: 'act', text: 'x' }, ctx('p2')), RuleError);
-  assert.throws(() => t.do({ type: 'toString' }, ctx('p1')), RuleError);
+  assert.match(t.me().log[1].text, /mijn broer/);
+  finish(t);
+  assert.equal(t.me().wins, 1);
+  assert.equal(t.me().points, DAY_POINTS);
+  assert.ok(t.me().achievements.includes('Goedemorgen'));
+  assert.equal(t.me().talents.opletten, 2);
+});
+test('eerste quest gebruikt alleen bestaande talenten, en falen heeft tekst', () => {
+  for (const c of firstQuest(answers).scenes) for (const o of c.options) { assert.ok(isTalent(o.talent)); assert.ok(o.success.text); if (o.dc) assert.ok(o.failure.text); }
+});
+test('alles mislukt: geen overwinning', () => { const t = table(); finish(t, 'Mira', () => 0); assert.equal(t.me().wins, 0); assert.equal(t.me().quest, null); });
+test('minderjarig personage wordt geweigerd', () => {
+  assert.throws(() => decide(newWorld('t'), { type: 'start', answers: { ...answers, leeftijd: '16' } }, { playerId: 'a', now: 1 }), RuleError);
+});
+test('vrij idee kost een punt en geeft drie talentpunten', async () => {
+  const t = table(); finish(t);
+  const before = Object.values(t.me().talents).reduce((a, b) => a + b, 0);
+  t.do('Mira', { type: 'act', text: 'Ik koop verband' });
+  assert.throws(() => t.do('Mira', { type: 'act', text: 'en nog iets' }), RuleError);
+  await answer(t, 'Mira', async () => '{"talents":["verzorgen","verzorgen","voorzien"],"success":{"text":"Gelukt."}}');
+  assert.equal(t.me().points, DAY_POINTS - 1);
+  assert.equal(Object.values(t.me().talents).reduce((a, b) => a + b, 0), before + 3);
+  assert.equal(t.me().pending, null);
+});
+test('AI-fout geeft het punt terug, onleesbaar antwoord krijgt één herkansing', async () => {
+  const t = table(); finish(t);
+  t.do('Mira', { type: 'quest', route: 'veilig' });
+  let n = 0; await answer(t, 'Mira', async () => { n++; return 'geen json'; });
+  assert.equal(n, 2); assert.equal(t.me().points, DAY_POINTS); assert.equal(t.me().pending, null);
+  t.do('Mira', { type: 'quest', route: 'veilig' });
+  n = 0; await answer(t, 'Mira', async () => { n++; throw new Error('stuk'); });
+  assert.equal(n, 1); assert.equal(t.me().points, DAY_POINTS);
+});
+test('laat antwoord op een verlopen vraag verandert niets', async () => {
+  const t = table(); finish(t);
+  t.do('Mira', { type: 'act', text: 'oud' });
+  await answer(t, 'Mira', async () => { t.later(LIMITS.pendingMs); t.do('Mira', { type: 'act', text: 'nieuw' }); return '{"success":{"text":"te laat"}}'; });
+  assert.equal(t.me().pending.text, 'nieuw');
+});
+test('vaardigheid geeft één nieuwe kans', () => {
+  const t = table();
+  t.set((s) => ({ ...s, players: { Mira: { ...s.players.Mira, talents: { opletten: 3 } } } }));
+  const rolls = [0.05, 0.9]; t.do('Mira', { type: 'choose', at: 0, option: 0 }, () => rolls.shift());
+  assert.deepEqual(t.me().used, ['opletten']);
+  assert.equal(t.me().quest.good, 1);
+});
+test('dag gaat pas door als alle actieve spelers klaar zijn', () => {
+  const t = table(['Mira', 'Bram']); finish(t); finish(t, 'Bram');
+  t.do('Mira', { type: 'endDay' }); assert.equal(t.read().day, 0);
+  t.do('Bram', { type: 'endDay' }); assert.deepEqual([t.read().day, t.read().phase], [1, 1]);
+  t.later(LIMITS.activeMs); t.do('Mira', { type: 'endDay' }); assert.equal(t.read().day, 2);
+});
+test('fases volgen elkaar op, steeds met een teken vooraf', () => {
+  let w = newWorld('t'); const seen = [0];
+  for (let i = 0; i < 14; i++) { const was = w; w = { ...w, ...nextDay(w, 3) }; if (w.phase !== was.phase) { seen.push(w.phase); if (was.phase) assert.ok(was.omen); } }
+  assert.deepEqual(seen.slice(0, 5), [0, 1, 2, 3, 4]);
+});
+test('trede: aanbod, weigeren, en daarna pas weer na twee overwinningen', () => {
+  const t = table();
+  t.set((s) => ({ ...s, players: { Mira: { ...s.players.Mira, wins: 1 } } }));
+  finish(t); assert.equal(t.me().offer, 1);
+  t.do('Mira', { type: 'tier', accept: false });
+  assert.deepEqual([t.me().tier, t.me().offer, t.me().achievements.includes('Laat mij maar')], [0, null, true]);
+  t.set((s) => ({ ...s, players: { Mira: { ...s.players.Mira, offer: 1 } } }));
+  t.do('Mira', { type: 'tier', accept: true }); assert.equal(t.me().tier, 1);
+});
+test('kennis doorgeven: veranderde tekst komt aan zonder dat te verraden', () => {
+  const t = table(['Mira', 'Bram']); finish(t);
+  const f = t.me().dossier[0];
+  t.do('Mira', { type: 'share', fact: f.id, to: 'Bram', text: 'Er is niets aan de hand' });
+  const got = t.me('Bram').dossier.at(-1);
+  assert.deepEqual([got.text, got.source, got.sure], ['Er is niets aan de hand', 'van Mira gehoord', false]);
+  assert.ok(!JSON.stringify(view(t.read(), 'Bram')).includes(f.text));
+  assert.throws(() => t.do('Mira', { type: 'share', fact: 'zelfbedacht', to: 'Bram', text: 'x' }), RuleError);
+});
+test('view verklapt geen uitkomsten, meters of gegevens van anderen', () => {
+  const t = table(['Mira', 'Bram']);
+  const v = view(t.read(), 'Bram'), text = JSON.stringify(v);
+  assert.ok(!text.includes('marechaussee')); assert.ok(!text.includes('"success"')); assert.deepEqual(v.meters, {});
+  assert.deepEqual(Object.keys(v.others[0]), ['id', 'name', 'ready']);
+  assert.equal(view(t.read(), 'vreemde').me, null);
+});
+test('weggeven: personage wordt van de wereld en de speler begint opnieuw in dezelfde tijd', () => {
+  const t = table(); finish(t); t.do('Mira', { type: 'endDay' });
+  t.do('Mira', { type: 'giveAway' });
+  assert.equal(t.me(), undefined); assert.equal(view(t.read(), 'Mira').gone[0].name, 'Mira');
+  t.do('Mira', { type: 'start', answers: { ...answers, naam: 'Noor' } });
+  assert.equal(t.me().name, 'Noor'); assert.equal(t.me().quest, null); assert.equal(t.read().day, 1);
+});
+test('vreemde intenties worden geweigerd', () => {
+  const t = table();
+  for (const i of [null, {}, { type: 'toString' }, { type: 'choose', at: 0, option: 'length' }, { type: 'tier', accept: true }, { type: 'quest', route: 'constructor' }]) assert.throws(() => t.do('Mira', i), RuleError);
+});
+test('achievements in de code zijn gelijk aan de documentatie', () => {
+  const doc = [...readFileSync(new URL('../../docs/achievements.md', import.meta.url), 'utf8').matchAll(/^\| (.+?) \| (.+?) \|$/gm)].map((m) => [m[1], m[2]]).filter(([a]) => a !== 'Achievement');
+  assert.deepEqual([...BY_TIER, ...BY_PHASE].flat(), doc);
 });

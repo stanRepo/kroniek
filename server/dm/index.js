@@ -1,7 +1,7 @@
 import { claudeDm } from './claude.js';
 import { mockDm } from './mock.js';
 
-/** Kiest de DM en bewaakt het aantal AI-beurten per dag (UTC). */
+/** Kiest de verteller en bewaakt het aantal AI-vragen per dag (UTC). */
 export function createDm(config) {
   const mode = config.apiKey ? 'claude' : 'mock';
   const ask = config.apiKey ? claudeDm(config) : mockDm();

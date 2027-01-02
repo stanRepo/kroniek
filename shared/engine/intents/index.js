@@ -1,4 +1,10 @@
 // Eén regel per intentie, alfabetisch.
 export * as act from './act.js';
-export * as contribute from './contribute.js';
-export * as join from './join.js';
+export * as chat from './chat.js';
+export * as choose from './choose.js';
+export * as endDay from './endDay.js';
+export * as giveAway from './giveAway.js';
+export * as quest from './quest.js';
+export * as share from './share.js';
+export * as start from './start.js';
+export * as tier from './tier.js';

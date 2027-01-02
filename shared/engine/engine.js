@@ -10,8 +10,8 @@ export function apply(state, list) {
   }, state);
 }
 
-/** Vertaalt een verzoek van een speler naar events, of gooit een RuleError. */
+/** Vertaalt een verzoek van een speler naar events, of gooit een RuleError. ctx: {playerId, now, id, random} */
 export function decide(state, intent, ctx) {
-  if (!intent || !Object.hasOwn(intents, intent.type)) throw new RuleError('Onbekende actie.');
+  if (!intent || !Object.hasOwn(intents, intent.type ?? '')) throw new RuleError('Onbekende actie.');
   return intents[intent.type].decide(state, intent, ctx);
 }

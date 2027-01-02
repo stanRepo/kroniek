@@ -1,0 +1,8 @@
+#interview{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;overflow-y:auto;background:radial-gradient(ellipse 70% 60% at 50% 0,#3d4a35 0,#141c17 55%,#060a08 100%);transition:filter 1.1s,background-color 1.1s}
+#interview.uit{filter:brightness(0)}
+.kamer{width:min(520px,100%);display:grid;gap:18px}
+.kamer h1{font:500 64px/1 "Grenze Gotisch",Georgia,serif}
+.kamer .vertelt{color:var(--soft);font-size:19px}
+.kamer .vraag{color:var(--ink);font-size:26px;line-height:1.25;font-weight:500}
+.kamer button{justify-self:start}
+#interview .stil{color:var(--soft)}

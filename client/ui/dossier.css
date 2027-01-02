@@ -1,0 +1,5 @@
+.feit{border-top:1px solid var(--line);padding:12px 0}
+.feit .stil{display:block;padding:0;font-size:15px}
+.feit form,#praat{display:grid;gap:10px;padding-top:10px}
+#berichten p{margin-bottom:8px}
+#weg div{border-top:1px solid var(--line);padding:10px 0}

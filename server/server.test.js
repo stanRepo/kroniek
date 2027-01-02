@@ -8,7 +8,6 @@ import { createApp } from './app.js';
 import { claudeDm } from './dm/claude.js';
 import { createDm } from './dm/index.js';
 import { fileStorage } from './storage/files.js';
-import { newState } from '../shared/engine/state.js';
 
 async function start(t, extra = {}) {
   const dataDir = extra.dataDir ?? await mkdtemp(join(tmpdir(), 'kroniek-'));
@@ -34,27 +33,34 @@ async function connect(port, hello = {}) {
 }
 const opt = { timeout: 5000 };
 
-test('twee spelers delen één verhaal over de socket', opt, async (t) => {
+const answers = { naam: 'Mira', leeftijd: '31', thuis: 'bovenwoning', werk: 'verpleegkundige', bellen: 'mijn broer', nooit: 'verraden', ver: 'ver' };
+
+test('twee spelers, één wereld, ieder alleen zijn eigen kennis', opt, async (t) => {
   const { port } = await start(t);
   const a = await connect(port), b = await connect(port);
   await a.until((m) => m.t === 'welcome'); await b.until((m) => m.t === 'welcome');
-  a.intent({ type: 'join', name: 'Mira', archetype: 'sluiper' });
-  b.intent({ type: 'join', name: 'Bram', archetype: 'zanger' });
-  await a.until((m) => m.t === 'state' && Object.keys(m.state.players).length === 2);
-  a.intent({ type: 'act', text: 'Ik klim op het dak' });
-  const { state } = await b.until((m) => m.t === 'state' && m.state.turn === null && m.state.log.at(-1).kind === 'dm');
-  assert.ok(state.log.some((l) => l.kind === 'worp'));
+  a.intent({ type: 'start', answers });
+  b.intent({ type: 'start', answers: { ...answers, naam: 'Bram', bellen: 'mijn zus' } });
+  await a.until((m) => m.t === 'state' && m.state.me && m.state.others.length === 1);
+  for (let at = 0; at < 3; at++) a.intent({ type: 'choose', at, option: 1 });
+  await a.until((m) => m.t === 'state' && m.state.me?.quest === null);
+  a.intent({ type: 'quest', route: 'gewaagd' });
+  const mine = await a.until((m) => m.t === 'state' && m.state.me?.quest?.title === 'Proefquest');
+  assert.equal(mine.state.me.points, 7);
+  b.intent({ type: 'chat', text: 'hallo' });
+  const his = await b.until((m) => m.t === 'state' && m.state.chat.length);
+  assert.ok(!JSON.stringify(his).includes('Proefquest')); assert.ok(!JSON.stringify(his).includes('mijn broer'));
 });
 
 test('speler keert terug na herstart, alleen met geldig token', opt, async (t) => {
   const one = await start(t);
   const a = await connect(one.port);
   const w = await a.until((m) => m.t === 'welcome');
-  a.intent({ type: 'join', name: 'Mira', archetype: 'sluiper' });
+  a.intent({ type: 'start', answers });
   await a.until((m) => m.t === 'state'); await one.close();
   const two = await start(t, { dataDir: one.dataDir });
   const back = await (await connect(two.port, { playerId: w.playerId, token: w.token })).until((m) => m.t === 'welcome');
-  assert.equal(back.state.players[back.playerId].name, 'Mira');
+  assert.equal(back.state.me.name, 'Mira');
   const thief = await (await connect(two.port, { playerId: w.playerId, token: 'fout' })).until((m) => m.t === 'welcome');
   assert.notEqual(thief.playerId, w.playerId);
 });
@@ -80,11 +86,10 @@ test('dagbudget', () => {
   assert.equal(dm.takeTurn(0), true); assert.equal(dm.takeTurn(1), false); assert.equal(dm.takeTurn(864e5), true);
 });
 
-test('Claude-DM probeert één keer opnieuw bij drukte, niet bij een foute sleutel', async () => {
-  const s = { ...newState('t'), players: { p: { id: 'p', name: 'Mira', archetype: 'sluiper', hp: 1, maxHp: 1, stats: {}, items: [] } }, turn: { playerId: 'p', text: 'x' } };
-  const make = (codes) => { let n = 0; return { n: () => n, ask: claudeDm({ apiKey: 'k', model: 'm', retryMs: 1, fetch: async () => { const c = codes[n++]; return { ok: c === 200, status: c, text: async () => '', json: async () => ({ content: [{ type: 'thinking' }, { type: 'text', text: '{"narration":"ok"}' }] }) }; } }) }; };
-  const busy = make([529, 200]); assert.equal((await busy.ask(s, null)).narration, 'ok');
-  const bad = make([401, 200]); await assert.rejects(bad.ask(s, null)); assert.equal(bad.n(), 1);
+test('Claude wordt één keer opnieuw gevraagd bij drukte, niet bij een foute sleutel', async () => {
+  const make = (codes) => { let n = 0; return { n: () => n, ask: claudeDm({ apiKey: 'k', model: 'm', retryMs: 1, fetch: async () => { const c = codes[n++]; return { ok: c === 200, status: c, text: async () => '', json: async () => ({ content: [{ type: 'thinking' }, { type: 'text', text: 'ok' }] }) }; } }) }; };
+  const busy = make([529, 200]); assert.equal(await busy.ask('s', 'p'), 'ok');
+  const bad = make([401, 200]); await assert.rejects(bad.ask('s', 'p')); assert.equal(bad.n(), 1);
 });
 
 test('flush wacht op openstaande schrijfacties', async (t) => {

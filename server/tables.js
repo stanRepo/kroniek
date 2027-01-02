@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { apply, decide } from '../shared/engine/engine.js';
-import { playTurn } from '../shared/engine/turn.js';
-import { newState, RuleError } from '../shared/engine/state.js';
+import { answer } from '../shared/engine/ask.js';
+import { newWorld, RuleError } from '../shared/engine/state.js';
 
-/** Alle tafels in het geheugen. De server is de enige die de toestand wijzigt. */
+/** Alle werelden in het geheugen. De server is de enige die de toestand wijzigt. */
 export function createTables({ storage, dm, maxTables }) {
   const tables = new Map();
 
@@ -18,8 +18,9 @@ export function createTables({ storage, dm, maxTables }) {
   }
 
   async function make(code) {
-    let state = (await storage.load(code)) ?? newState(code);
-    if (state.turn) state = { ...state, turn: null }; // beurt overleeft geen herstart
+    let state = (await storage.load(code)) ?? newWorld(code);
+    // Een openstaande AI-vraag overleeft geen herstart: punt terug.
+    state = apply(state, Object.values(state.players).filter((p) => p.pending).map((p) => ({ type: 'askFailed', playerId: p.id, reason: 'Het werd even stil. Je punt is terug.' })));
     const listeners = new Set();
     const table = {
       listeners,
@@ -36,11 +37,11 @@ export function createTables({ storage, dm, maxTables }) {
       handle(playerId, intent) {
         const id = randomUUID();
         table.transact((s) => {
-          const events = decide(s, intent, { playerId, now: Date.now(), id });
-          if (events.some((e) => e.type === 'acted') && !dm.takeTurn()) throw new RuleError('De dungeonmaster heeft er voor vandaag genoeg van. Morgen verder.');
+          const events = decide(s, intent, { playerId, now: Date.now(), id, random: Math.random });
+          if (events.some((e) => e.type === 'asked') && !dm.takeTurn()) throw new RuleError('De verteller zwijgt voor vandaag. Vaste keuzes en contact met anderen werken nog.');
           return events;
         });
-        if (state.turn?.id === id) return playTurn(table, dm.ask, { onError: (e) => console.error('DM-fout', code, e.message) });
+        if (state.players[playerId]?.pending?.id === id) return answer(table, playerId, dm.ask, { onError: (e) => console.error('AI-fout', code, e.message) });
       },
     };
     return table;

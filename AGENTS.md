@@ -18,7 +18,7 @@ Pas `areas.json` mee aan als je een map toevoegt die nergens bij hoort.
 ## Opbouw
 
 - `shared/` is de spelkern. Pure functies die in Node én in de browser draaien. Geen Node-modules, geen netwerk, geen klok: die krijg je mee als argument.
-- `server/` bewaart de tafels en is de enige die de toestand wijzigt.
+- `server/` bewaart de werelden en is de enige die de toestand wijzigt.
 - `client/` toont de toestand. Gewone ES-modules, geen buildstap.
 - `docs/gameplay.md` bepaalt hoe het spel werkt. Lees dit voordat je spelregels wijzigt. Staat iets onder "Nog te bepalen", kies dan niet zelf.
 - `docs/architectuur.md` legt de stroom van een zet uit.
@@ -27,7 +27,8 @@ Pas `areas.json` mee aan als je een map toevoegt die nergens bij hoort.
 
 - De AI stelt voor, de code beslist. Dobbelstenen, levenspunten en limieten zitten in `shared/`. Alles uit een DM-antwoord gaat door `shared/dm/reply.js`.
 - Toestand verandert alleen via events. Nieuw event: eigen bestand in `shared/engine/events/` en één regel in `index.js`. Zelfde voor intenties.
-- Oude opgeslagen tafels moeten blijven laden. Een nieuw veld krijgt een standaardwaarde bij het lezen.
+- Oude opgeslagen werelden moeten blijven laden. Een nieuw veld krijgt een standaardwaarde bij het lezen.
+- Wat een speler niet mag weten, gaat niet door `view()` in `shared/engine/state.js`.
 - Tekst van spelers en van de AI is nooit HTML. Gebruik `el()` uit `client/ui/dom.js`.
 - Houd het contract van `client/transports/` gelijk in beide bestanden.
 - Nieuw gedrag in `shared/` of `server/` krijgt een test naast de code (`*.test.js`).
@@ -36,6 +37,6 @@ Pas `areas.json` mee aan als je een map toevoegt die nergens bij hoort.
 
 ## Draaien
 
-`npm install`, dan `npm run dev` en `npm test`. Zonder `ANTHROPIC_API_KEY` speelt een vaste proef-DM mee. Draaien er meer servers tegelijk, geef elk een eigen `PORT`.
+`npm install`, dan `npm run dev` en `npm test`. Zonder `ANTHROPIC_API_KEY` speelt een vaste proefverteller mee. Draaien er meer servers tegelijk, geef elk een eigen `PORT`.
 
 Interface en documentatie zijn Nederlands, namen in de code Engels.

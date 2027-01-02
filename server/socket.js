@@ -1,6 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { WebSocketServer } from 'ws';
-import { RuleError } from '../shared/engine/state.js';
+import { RuleError, view } from '../shared/engine/state.js';
 
 const safeEqual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
@@ -25,7 +25,8 @@ export function attachSockets(http, { tables, config }) {
     ws.on('error', () => {});
     const refill = setInterval(() => (budget = Math.min(10, budget + 1)), 1000);
     const send = (m) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
-    const onState = (state) => send({ t: 'state', state });
+    // Elke speler krijgt alleen zijn eigen blik op de wereld.
+    const onState = (state) => send({ t: 'state', state: view(state, session.playerId) });
     ws.on('close', () => { clearInterval(refill); session?.table.listeners.delete(onState); });
 
     ws.on('message', async (raw) => {
@@ -46,7 +47,7 @@ export function attachSockets(http, { tables, config }) {
           if (ws.readyState !== ws.OPEN) return;
           session = { table, playerId };
           table.listeners.add(onState);
-          send({ t: 'welcome', playerId, token: sign(m.table, playerId), state: table.read() });
+          send({ t: 'welcome', playerId, token: sign(m.table, playerId), state: view(table.read(), playerId) });
         } else if (m?.t === 'intent' && session) {
           const turn = session.table.handle(session.playerId, m.intent); // gooit meteen bij een ongeldige zet
           send({ t: 'ok' });
