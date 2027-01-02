@@ -1,59 +1,80 @@
-import { STATS } from '../shared/rules/archetypes.js';
+import { TALENTS, bonusOf } from '../shared/rules/talents.js';
+import { TIERS } from '../shared/rules/tiers.js';
+import { objectiveOf } from '../shared/rules/achievements.js';
 import { LIMITS } from '../shared/engine/state.js';
 import { $, el } from './dom.js';
 
 const shown = new Map();
 
-function entry(l, state) {
-  const who = state.players[l.by]?.name ?? 'Iemand';
-  if (l.kind === 'dm') return el('p', { class: 'dm' }, l.text);
-  if (l.kind === 'actie') return el('p', { class: 'actie' }, el('b', {}, who), l.text);
-  if (l.kind === 'wereld') return el('p', { class: 'wereld' }, `${l.data.by} voegt toe aan de wereld: `, el('b', {}, l.text));
-  if (l.kind === 'worp') {
-    const d = l.data, ok = d.success;
-    const die = el('span');
-    die.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2l25 14v28L30 58 5 44V16z" fill="${ok ? '#a9c96a' : '#ff7d5c'}"/><path d="M30 2L13 39h34zM13 39L5 16M47 39l8-23M13 39l17 19 17-19" fill="none" stroke="#10231f" stroke-opacity=".45" stroke-width="1.5"/><text x="30" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#10231f">${Number(d.die)}</text></svg>`;
-    return el('div', { class: 'worp' + (ok ? ' gelukt' : '') }, die.firstChild,
-      el('p', {}, `${who} gooit op ${STATS[d.stat]}: `, el('b', {}, ok ? 'gelukt' : 'mislukt'), el('br'),
-        el('small', {}, `${l.text}. ${d.die} ${d.mod < 0 ? '−' : '+'} ${Math.abs(d.mod)} = ${d.total}, nodig ${d.dc}`)));
-  }
-  return el('p', { class: 'systeem' }, l.text);
+function roll(l) {
+  const d = l.data, ok = d.success, die = el('span');
+  die.innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2l25 14v28L30 58 5 44V16z" fill="${ok ? '#a9c96a' : '#ff7d5c'}"/><path d="M30 2L13 39h34zM13 39L5 16M47 39l8-23M13 39l17 19 17-19" fill="none" stroke="#10231f" stroke-opacity=".45" stroke-width="1.5"/><text x="30" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#10231f">${Number(d.die)}</text></svg>`;
+  return el('div', { class: 'worp' + (ok ? ' gelukt' : '') }, die.firstChild, el('p', {},
+    l.text ? `${l.text}, nog een kans: ` : `${TALENTS[d.talent].name}: `, el('b', {}, ok ? 'gelukt' : 'mislukt'), el('br'),
+    el('small', {}, `${d.die} + ${d.mod} = ${d.total}, nodig ${d.dc}`)));
+}
+function entry(l) {
+  if (l.kind === 'worp') return roll(l);
+  if (l.kind === 'achievement') return el('p', { class: 'achievement' }, el('b', {}, l.text), objectiveOf(l.text));
+  return el('p', { class: l.kind }, l.text);
 }
 
-export function renderVerhaal(state) {
+export function renderVerhaal({ me }) {
   const box = $('verhaal');
-  const atEnd = !shown.size || box.scrollHeight - box.scrollTop - box.clientHeight < 160;
-  const ids = new Set(state.log.map((l) => l.id));
+  const ids = new Set(me.log.map((l) => l.id));
   for (const [id, n] of shown) if (!ids.has(id)) { n.remove(); shown.delete(id); }
   $('denkt')?.remove();
-  for (const l of state.log) if (!shown.has(l.id)) { const n = entry(l, state); shown.set(l.id, n); box.append(n); }
-  if (state.turn) box.append(el('p', { id: 'denkt', class: 'denkt' }, 'De dungeonmaster denkt na…'));
-  if (atEnd) box.scrollTop = box.scrollHeight;
+  let first = null;
+  for (const l of me.log) if (!shown.has(l.id)) { const n = entry(l); shown.set(l.id, n); box.append(n); if (l.kind !== 'systeem') first ??= n; }
+  if (me.pending) box.append(el('p', { id: 'denkt', class: 'denkt' }, me.pending.kind === 'quest' ? 'Er komt iets op je af. Dit kan een minuut duren…' : 'De wereld reageert…'));
+  // Lees vanaf het begin van wat er nieuw is, niet vanaf het einde.
+  if (first) box.scrollTop += first.getBoundingClientRect().top - box.getBoundingClientRect().top - 14;
 }
+export const resetVerhaal = () => { shown.clear(); $('verhaal').replaceChildren(); key = ''; };
 
-let bar = null;
-export function renderActie(state, send, draft = '') {
-  if (!bar) {
-    const text = el('textarea', { id: 'draft', rows: 2, maxlength: LIMITS.action, 'aria-label': 'Wat doe je?', placeholder: 'Wat doe je?' });
-    text.value = draft;
-    const go = el('button', { class: 'go', id: 'go' }, 'Doe het');
-    const submit = async (e) => {
-      e?.preventDefault();
-      if (go.disabled || !text.value.trim()) return;
-      const typed = text.value;
-      go.disabled = true;
-      if (await send({ type: 'act', text: typed })) { if (text.value === typed) text.value = ''; } else go.disabled = false;
-    };
+const odds = (me, o) => {
+  if (!o.dc) return 'lukt';
+  const c = (21 - o.dc + bonusOf(me.talents, o.talent)) / 20;
+  return c >= 0.7 ? 'goede kans' : c >= 0.45 ? 'onzeker' : 'gevaarlijk';
+};
+
+let key = '', choosing = false;
+/** De balk onderin: aanbod, keuzes, vrije invoer, nieuwe quest of volgende dag. */
+export function renderBalk(state, send) {
+  const { me } = state;
+  const now = JSON.stringify([me.pending?.id, me.offer, me.quest, me.points, me.readyDay === state.day, state.day, choosing, me.quest && me.talents, state.others.map((o) => [o.name, o.ready])]);
+  if (now === key) return;
+  key = now;
+  const draft = $('draft')?.value ?? '', wish = $('wens')?.value ?? '', focus = document.activeElement?.id;
+  const redraw = () => { key = ''; renderBalk(state, send); };
+  const press = (fn) => async (e) => { e.preventDefault?.(); const b = e.currentTarget; b.disabled = true; if (!(await fn())) b.disabled = false; };
+  const out = [];
+
+  if (me.offer !== null) {
+    const t = TIERS[me.offer];
+    out.push(el('div', { id: 'routes' }, el('h2', {}, `Word je ${t.name.toLowerCase()}?`), el('p', {}, `${t.power} Terug kan nooit meer.`),
+      el('div', { class: 'rij' }, el('button', { class: 'go', onclick: press(() => send({ type: 'tier', accept: true })) }, 'Ja'), el('button', { onclick: press(() => send({ type: 'tier', accept: false })) }, 'Nee, ik blijf wie ik ben'))));
+  } else if (choosing && !me.quest && !me.pending) {
+    const go = (route) => press(async () => { choosing = false; const ok = await send({ type: 'quest', route, wish: $('wens').value }); if (!ok) choosing = true; return ok; });
+    out.push(el('div', { id: 'routes' }, el('label', {}, 'Wat wil je bereiken? Leeg laten mag.', el('input', { id: 'wens', maxlength: LIMITS.answer, autocomplete: 'off' })),
+      el('div', { class: 'rij' }, el('button', { onclick: go('veilig') }, 'Veilig'), el('button', { onclick: go('gewaagd') }, 'Gewaagd'), el('button', { class: 'go', onclick: go('alles') }, 'Alles of niets')),
+      el('button', { class: 'stil', onclick: () => { choosing = false; redraw(); } }, 'Terug')));
+  } else {
+    if (me.quest && !me.pending) out.push(el('div', { id: 'keuzes' }, ...me.quest.options.map((o, i) =>
+      el('button', { onclick: press(() => send({ type: 'choose', at: me.quest.at, option: i })) }, o.label, el('small', {}, `${o.talent ? TALENTS[o.talent].name + ', ' : ''}${odds(me, o)}`)))));
+    const text = el('textarea', { id: 'draft', rows: 2, maxlength: LIMITS.action, 'aria-label': 'Wat doe je?', placeholder: me.quest ? 'Of doe iets anders' : state.day === 0 ? 'Hoe bereid je je voor?' : 'Wat doe je?' });
+    const go = el('button', { class: 'go', disabled: Boolean(me.pending) || me.points < 1 }, 'Doe het');
+    const submit = async (e) => { e?.preventDefault(); if (go.disabled || !text.value.trim()) return; go.disabled = true; const typed = text.value; text.value = ''; if (!(await send({ type: 'act', text: typed }))) { text.value = typed; go.disabled = false; } };
     text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover:hover)').matches) submit(e); });
-    bar = { go, text, ideas: el('div', { id: 'ideas' }), key: '' };
-    $('bar').replaceChildren(bar.ideas, el('form', { id: 'act', onsubmit: submit }, text, go));
+    out.push(el('form', { id: 'act', onsubmit: submit }, text, go));
+    const waiting = me.readyDay === state.day ? state.others.filter((o) => !o.ready).map((o) => o.name) : [];
+    out.push(el('div', { id: 'onder' }, el('span', {}, waiting.length ? `Wacht op ${waiting.join(', ')}` : `Nog ${me.points} ${me.points === 1 ? 'punt' : 'punten'}`),
+      ...(me.quest || me.pending ? [] : [
+        el('button', { disabled: me.points < 1, onclick: () => { choosing = true; redraw(); } }, 'Nieuwe quest'),
+        el('button', { onclick: press(() => send({ type: 'endDay' })) }, 'Volgende dag')])));
   }
-  bar.go.disabled = Boolean(state.turn) && Date.now() - state.turn.since < LIMITS.turnMs;
-  const key = JSON.stringify(state.suggestions);
-  if (key !== bar.key) {
-    bar.key = key;
-    bar.ideas.replaceChildren(...state.suggestions.map((s) => el('button', { type: 'button', onclick: () => { bar.text.value = s; bar.text.focus(); } }, s)));
-    bar.ideas.hidden = !state.suggestions.length;
-  }
+  $('bar').replaceChildren(...out);
+  if ($('draft')) $('draft').value = draft;
+  if ($('wens')) $('wens').value = wish;
+  if (focus) $(focus)?.focus();
 }
-export const resetActie = () => { bar = null; };

@@ -1,15 +1,9 @@
-/** Vaste DM zonder API-sleutel: voor tests en ontwikkelen zonder kosten. */
+/** Vaste verteller zonder API-sleutel: voor tests en bouwen zonder kosten. */
 export function mockDm() {
-  return async (state, roll) => {
-    if (!roll && /klim|sluip|vecht|sla|spring|steel/i.test(state.turn.text)) {
-      return { check: { stat: 'behendigheid', dc: 12, reason: 'Eén misstap en iedereen hoort het' } };
-    }
-    return {
-      narration: roll
-        ? (roll.success ? '[proef-DM] Het lukt je, al kraakt er iets wat niet had moeten kraken.' : '[proef-DM] Het gaat mis. Ergens vlakbij houdt iemand zijn adem in.')
-        : '[proef-DM] De groep kijkt je aan terwijl je woorden over het water wegdrijven.',
-      suggestions: ['Ik luister', 'Ik klim op het dak', 'Ik spreek de veervrouw aan'],
-      effects: roll && !roll.success ? [{ type: 'hp', player: state.players[state.turn.playerId].name, delta: -1 }] : [],
-    };
-  };
+  const out = (text, effects = {}) => ({ text: `[proef] ${text}`, effects });
+  const option = (label, talent, dc) => ({ label, talent, dc, success: out('Het lukt.', { know: [{ text: `Dit werkte: ${label}`, source: 'zelf gezien', sure: true }] }), failure: out('Het gaat mis.', { hp: -1, trace: 'Iemand rende weg bij het station' }) });
+  const scene = (text, terrain, time) => ({ text: `[proef] ${text}`, place: { title: text, terrain, time }, options: [option('Ik lieg', 'liegen', 12), option('Ik wacht', 'volhouden', null), option('Ik sluip weg', 'sluipen', 14)] });
+  return async (_system, _prompt, kind) => JSON.stringify(kind === 'quest'
+    ? { title: 'Proefquest', scenes: [scene('Het station', 'straat', 'schemer'), scene('De kade', 'water', 'nacht'), scene('De kelder', 'schuilplaats', 'nacht'), scene('Het bos', 'bos', 'ochtend')], endings: { clean: out('Alles klopt.'), price: out('Bijna alles klopt.'), lost: out('Niets klopt.') } }
+    : { talents: ['voorzien', 'opletten', 'ritselen'], talent: 'voorzien', dc: 8, success: out('Je doet het, en het werkt.', { gain: ['Blik bonen'] }), failure: out('Je doet het, en iemand ziet je.'), place: { title: 'De winkel', terrain: 'straat', time: 'dag' } });
 }

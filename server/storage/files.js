@@ -7,7 +7,7 @@ import { join } from 'node:path';
  */
 export function fileStorage(dir) {
   const queue = new Map();
-  const path = (code) => join(dir, `tafel-${code}.json`);
+  const path = (code) => join(dir, `wereld-${code}.json`);
   return {
     async load(code) {
       try { return JSON.parse(await readFile(path(code), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }

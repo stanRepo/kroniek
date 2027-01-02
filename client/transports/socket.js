@@ -3,7 +3,7 @@
  * Deze praat met de gameserver. De server beslist, de client toont.
  */
 export function connect({ table, onReady, onState, onError, askInvite }) {
-  const key = 'kroniek:' + table;
+  const key = 'kroniek2:' + table;
   const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) ?? {}; } catch { return {}; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privémodus */ } };
   let me = load(key), code = load('kroniek:code').code, ws, wait = 500, pending = null, ready = false;
@@ -31,7 +31,7 @@ export function connect({ table, onReady, onState, onError, askInvite }) {
   open();
   return {
     send(intent) {
-      if (!ready) { onError('Nog geen verbinding met de tafel.'); return Promise.resolve(false); }
+      if (!ready) { onError('Nog geen verbinding met de wereld.'); return Promise.resolve(false); }
       settle(false);
       return new Promise((r) => { pending = r; ws.send(JSON.stringify({ t: 'intent', intent })); });
     },

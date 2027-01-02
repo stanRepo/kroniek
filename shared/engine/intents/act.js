@@ -1,9 +1,11 @@
 import { LIMITS, RuleError, clean } from '../state.js';
+import { free } from '../guards.js';
 export const type = 'act';
-export function decide(state, intent, { playerId, now, id }) {
-  if (!state.players[playerId]) throw new RuleError('Maak eerst een personage.');
+/** Een vrij getypt idee, binnen of buiten een quest. Kost een punt. */
+export function decide(s, intent, { playerId, now, id }) {
+  const p = free(s, playerId, now);
   const text = clean(intent.text, LIMITS.action);
   if (!text) throw new RuleError('Schrijf wat je doet.');
-  if (state.turn && now - state.turn.since < LIMITS.turnMs) throw new RuleError('De dungeonmaster is nog bezig met de vorige zet.');
-  return [{ type: 'acted', turn: { id, playerId, text, since: now } }];
+  if (p.points < 1) throw new RuleError('Je punten voor vandaag zijn op. Vaste keuzes en contact met anderen blijven gratis.');
+  return [{ type: 'asked', playerId, cost: 1, pending: { id, kind: 'act', text, since: now }, entries: [{ kind: 'actie', text }] }];
 }

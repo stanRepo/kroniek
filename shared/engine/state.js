@@ -1,28 +1,30 @@
 /**
- * De toestand van een tafel. Puur JSON: dezelfde vorm in het geheugen, op schijf,
- * over de socket en op de testsite.
- * @typedef {{id:string,name:string,archetype:string,hp:number,maxHp:number,stats:Record<string,number>,items:string[]}} Player
- * @typedef {{id:string,kind:string,name:string,text:string,by:string}} Canon
- * @typedef {{id:string,kind:'dm'|'actie'|'worp'|'wereld'|'systeem',by?:string,text:string,data?:object}} LogEntry
- * @typedef {{v:1,seq:number,table:string,scene:{title:string,terrain:string,time:string},players:Record<string,Player>,canon:Canon[],log:LogEntry[],suggestions:string[],turn:null|{id:string,playerId:string,text:string,since:number}}} State
+ * De toestand van een wereld. Puur JSON.
+ * Wat een speler mag zien, bepaalt view(). Stuur nooit de hele toestand naar een client.
  */
-export const TERRAINS = ['bos', 'berg', 'stad', 'grot', 'water'];
-export const TIMES = ['ochtend', 'dag', 'schemer', 'nacht'];
-export const CANON_KINDS = { plek: 'Plek', figuur: 'Figuur', legende: 'Legende', gevaar: 'Gevaar' };
-export const LIMITS = { log: 80, canon: 150, players: 8, action: 500, canonText: 400, name: 40, narration: 1800, turnMs: 120_000 };
+import { METERS } from '../rules/world.js';
 
-/** @returns {State} */
-export function newState(table) {
+export const PLACES = ['straat', 'binnen', 'water', 'bos', 'schuilplaats'];
+export const TIMES = ['ochtend', 'dag', 'schemer', 'nacht'];
+export const LIMITS = { log: 60, dossier: 40, items: 20, news: 12, chat: 40, traces: 20, npcs: 12, players: 8, action: 500, answer: 200, fact: 240, name: 40, story: 1400, pendingMs: 330_000, activeMs: 600_000 };
+export const DAY_POINTS = 8;
+export const QUESTIONS = ['naam', 'leeftijd', 'thuis', 'werk', 'bellen', 'nooit', 'ver'];
+
+export function newWorld(code) {
   return {
-    v: 1, seq: 0, table,
-    scene: { title: 'De veerpont bij Doornwater', terrain: 'water', time: 'schemer' },
-    players: {}, turn: null,
-    canon: [
-      { id: 'c0', kind: 'plek', name: 'Doornwater', text: 'Een brede, trage rivier. Niemand in het dorp wil zeggen wat er onder de pont zwemt.', by: 'Dungeonmaster' },
-      { id: 'c1', kind: 'figuur', name: 'Veervrouw Ilse', text: 'Vraagt geen geld voor de overtocht, maar een geheim.', by: 'Dungeonmaster' },
-    ],
-    log: [{ id: 'l0', kind: 'dm', text: 'Het touw van de veerpont kraakt. Aan de overkant gaat in het dorp één voor één het licht uit, tot er nog een enkel raam brandt. Veervrouw Ilse houdt haar hand op, maar niet voor munten. "Een geheim per persoon," zegt ze. "En snel. Vanavond wil ik niet op het water zijn als het donker is."' }],
-    suggestions: ['Ik vertel Ilse een geheim', 'Ik vraag wat er in het water zit', 'Ik bekijk dat ene verlichte raam'],
+    v: 2, code, seq: 0, day: 0, phase: 0, omen: false,
+    meters: { grip: 20, verzet: 15, voorraad: 70, vertrouwen: 60 },
+    news: [{ id: 'n0', day: 0, text: 'Troepen aan de grens. De minister noemt het een oefening.' }],
+    chat: [], traces: [], npcs: [], players: {},
+  };
+}
+
+export function newPlayer(id, answers, now) {
+  return {
+    id, name: answers.naam, answers, hp: 10, maxHp: 10, tier: 0, wins: 0, declinedAt: null, points: DAY_POINTS,
+    talents: {}, used: [], items: ['Telefoon', 'Huissleutels'], ties: [], dossier: [], achievements: [],
+    quest: null, pending: null, offer: null, log: [], seq: 0, readyDay: -1, seen: now,
+    place: { title: 'Thuis', terrain: 'binnen', time: 'ochtend' },
   };
 }
 
@@ -32,8 +34,34 @@ export function clean(value, max) {
   return String(value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
-/** Voegt een logregel toe met een uniek, oplopend id. */
-export function log(state, entry) {
-  const seq = state.seq + 1;
-  return { ...state, seq, log: [...state.log, { id: 'l' + seq, ...entry }].slice(-LIMITS.log) };
+/** Voegt logregels toe aan het eigen verhaal van een speler. */
+export function withLog(p, entries) {
+  let seq = p.seq;
+  return { ...p, log: [...p.log, ...entries.map((e) => ({ id: 'l' + ++seq, ...e }))].slice(-LIMITS.log), seq };
+}
+export const withPlayer = (s, id, fn) => (s.players[id] ? { ...s, players: { ...s.players, [id]: fn(s.players[id]) } } : s);
+export function addDossier(p, facts, day) {
+  let seq = p.seq;
+  const fresh = facts.filter((f) => !p.dossier.some((d) => d.text === f.text)).map((f) => ({ id: 'd' + ++seq, day, ...f }));
+  return { ...p, seq, dossier: [...p.dossier, ...fresh].slice(-LIMITS.dossier) };
+}
+
+/** Alles wat deze speler mag weten, en niets meer. */
+export function view(s, playerId) {
+  const p = s.players[playerId];
+  const me = p && {
+    ...p,
+    quest: p.quest && {
+      title: p.quest.title, at: p.quest.at, length: p.quest.scenes.length,
+      // De uitkomsten van opties blijven op de server.
+      options: p.quest.scenes[p.quest.at].options.map(({ label, talent, dc }) => ({ label, talent, dc })),
+    },
+  };
+  return {
+    v: s.v, code: s.code, day: s.day, phase: s.phase, news: s.news, chat: p ? s.chat : [], me: me ?? null,
+    others: Object.values(s.players).filter((o) => o.id !== playerId).map((o) => ({ id: o.id, name: o.name, ready: o.readyDay === s.day })),
+    // Weggegeven: dan pas ziet iedereen wat iemand heeft gedaan.
+    gone: s.npcs.map(({ name, tier, achievements, ver }) => ({ name, tier, achievements, ver })),
+    meters: p ? Object.fromEntries(Object.entries(METERS).filter(([, m]) => p.ties.includes(m.tie)).map(([k]) => [k, s.meters[k]])) : {},
+  };
 }

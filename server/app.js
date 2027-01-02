@@ -15,7 +15,7 @@ export function createApp(config, { storage = fileStorage(config.dataDir), dm = 
   });
   const wss = attachSockets(http, { tables, config });
 
-  /** Stopt verbindingen en wacht tot alle tafels zijn weggeschreven. */
+  /** Stopt verbindingen en wacht tot alle werelden zijn weggeschreven. */
   async function close() {
     for (const ws of wss.clients) ws.terminate();
     wss.close();

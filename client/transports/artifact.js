@@ -1,24 +1,22 @@
 import { apply, decide } from '../shared/engine/engine.js';
-import { playTurn } from '../shared/engine/turn.js';
-import { newState, RuleError } from '../shared/engine/state.js';
-import { SYSTEM, buildPrompt } from '../shared/dm/prompt.js';
-import { parseReply } from '../shared/dm/reply.js';
+import { answer } from '../shared/engine/ask.js';
+import { newWorld, RuleError, view } from '../shared/engine/state.js';
 
 /**
  * Zelfde contract als socket.js, maar voor de testsite op claude.ai. Daar is geen
- * eigen server: de toestand staat in de gedeelde database van de pagina en de
- * browser van wie aan zet is, vraagt Claude om de beurt. Alleen om te testen:
- * spelers zijn hier niet tegen elkaar beschermd.
+ * eigen server: de wereld staat in de gedeelde database van de pagina en de browser
+ * van de speler vraagt zelf Claude om antwoord. Alleen om te testen: wie de database
+ * uitleest, kan geheimen van anderen zien.
  */
 export async function connect({ table, onReady, onState, onError }) {
   const use = (n) => window.claude.use(n).catch(() => null);
   const [db, user, sample] = await Promise.all([use('db'), use('user'), use('sample')]);
   const playerId = await user?.id();
-  if (!db || !playerId) { onError('Log in bij Claude om mee te spelen op deze testtafel.'); return { send: async () => false }; }
+  if (!db || !playerId) { onError('Log in bij Claude om mee te spelen in deze testwereld.'); return { send: async () => false }; }
 
-  const ref = db.doc('tafels/' + table);
+  const ref = db.doc('werelden/' + table);
   const holder = crypto.randomUUID();
-  const stateOf = (snap) => snap.data()?.state ?? newState(table);
+  const stateOf = (snap) => snap.data()?.state ?? newWorld(table);
   let chain = Promise.resolve();
 
   // Lezen, beslissen en schrijven onder een korte lock, zodat twee spelers elkaar niet overschrijven.
@@ -34,40 +32,46 @@ export async function connect({ table, onReady, onState, onError }) {
       }
       await new Promise((r) => setTimeout(r, 250 + Math.random() * 250));
     }
-    throw new RuleError('Het is druk aan tafel. Probeer het nog eens.');
+    throw new RuleError('Het is druk in de wereld. Probeer het nog eens.');
   };
   const transact = (fn) => { const run = chain.then(() => locked(fn)); chain = run.catch(() => {}); return run; };
   const shared = { read: async () => stateOf(await ref.get()), transact };
 
-  const askDm = async (state, roll) => {
-    const { text } = await sample(`${SYSTEM}\n\n---\n\n${buildPrompt(state, roll)}`, { cache: false });
-    return parseReply(text);
+  const askAi = async (system, prompt) => {
+    const { text, truncated } = await sample(`${system}\n\n---\n\n${prompt}`, { cache: false });
+    if (truncated) throw Object.assign(new Error('Antwoord afgekapt'), { unreadable: true });
+    return text;
   };
 
-  const timer = setTimeout(() => onError('De tafel is nu niet bereikbaar.'), 10_000);
+  const ask = () => answer(shared, playerId, askAi, { onError: (e) => {
+    console.error(e);
+    if (e.code === 'not_granted') onError('Geef toestemming voor Claude, dan kan de wereld antwoorden.');
+    if (e.code === 'rate_limited') onError('Je Claude-limiet is bereikt. Vaste keuzes werken nog wel.');
+  } }).catch((e) => { console.error(e); onError('Het antwoord kon niet worden opgeslagen.'); });
+
+  const timer = setTimeout(() => onError('De wereld is nu niet bereikbaar.'), 10_000);
   onReady(playerId);
+  let resumed = false;
   ref.onSnapshot((snap) => {
     if (!snap.exists && snap.metadata.fromCache) return;
-    if (!snap.metadata.fromCache) { clearTimeout(timer); }
-    onState(stateOf(snap));
-  }, () => { clearTimeout(timer); onError('De verbinding met de tafel is verbroken. Open de pagina opnieuw.'); });
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    const state = stateOf(snap);
+    // Een vraag die openstond toen de pagina dichtging, wordt één keer opnieuw gesteld.
+    if (!resumed && !snap.metadata.fromCache) { resumed = true; if (state.players[playerId]?.pending && sample) ask(); }
+    onState(view(state, playerId));
+  }, () => { clearTimeout(timer); onError('De verbinding met de wereld is verbroken. Open de pagina opnieuw.'); });
 
   return {
     async send(intent) {
-      if (intent.type === 'act' && !sample) { onError('Claude is hier niet beschikbaar als dungeonmaster.'); return false; }
+      if (['act', 'quest'].includes(intent.type) && !sample) { onError('Claude is hier niet beschikbaar als verteller.'); return false; }
       const id = crypto.randomUUID();
       try {
-        const state = await transact((s) => decide(s, intent, { playerId, now: Date.now(), id }));
-        if (state.turn?.id === id) {
-          playTurn(shared, askDm, { onError: (e) => {
-            console.error(e);
-            if (e.code === 'not_granted') onError('Geef toestemming voor Claude om de dungeonmaster te laten antwoorden.');
-            if (e.code === 'rate_limited') onError('Je Claude-limiet is bereikt. Iemand anders kan de volgende zet doen.');
-          } }).catch((e) => { console.error(e); onError('De beurt kon niet worden opgeslagen.'); });
-        }
+        const state = await transact((s) => decide(s, intent, { playerId, now: Date.now(), id, random: Math.random }));
+        if (state.players[playerId]?.pending?.id === id) ask();
         return true;
       } catch (e) {
-        onError(e instanceof RuleError ? e.message : 'Opslaan lukt niet. Je hebt misschien alleen leesrechten op deze tafel.');
+        if (!(e instanceof RuleError)) console.error(e);
+        onError(e instanceof RuleError ? e.message : 'Opslaan lukt niet. Je hebt misschien alleen leesrechten in deze wereld.');
         return false;
       }
     },

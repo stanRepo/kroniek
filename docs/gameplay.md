@@ -1,6 +1,13 @@
 # Gameplay
 
-Dit document is leidend voor de spelregels. De huidige code is nog een eerste proef met een fantasydecor en loopt hierop achter. Visueel ontwerp ligt stil tot de gameplay staat.
+Dit document is leidend voor de spelregels. Visueel ontwerp ligt stil tot de gameplay staat.
+
+## Wat de demo doet
+
+- Interview, droom, eerste quest, vrije prompts, AI-quests, talenten, dossier, fases, treden, achievements, chat en een personage weggeven.
+- Een dag is niet gekoppeld aan echte tijd. Hij eindigt zodra iedereen die de laatste tien minuten iets deed op "Volgende dag" drukt.
+- Nog niet in de demo: aansluiten bij de quest van een ander, npc's aansturen, vechten tegen spelers, definitief sterven en de ultieme valuta.
+- Gekozen om te kunnen testen, nog niet vastgesteld: 8 punten per dag, 12 talenten, drempels van 2, 5, 9 en 14 volbrachte quests per trede.
 
 ## Vastgesteld (1 januari 2027)
 

@@ -3,32 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kroniek speeltafel</title>
-<meta name="claude:search" content="Kroniek is een Nederlands fantasy-rollenspel waarin een AI de dungeonmaster is. Spelers maken een personage, schrijven om de beurt wat ze doen, gooien een d20 en voegen plekken, figuren en legendes toe aan een gedeelde wereld. Donker groen scherm met een getekend landschap dat met het verhaal meeverandert. Ook te vinden als tabletop RPG, text adventure of multiplayer speeltafel.">
+<title>Kroniek demo</title>
+<meta name="claude:search" content="Kroniek is een Nederlands rollenspel voor een vriendengroep, met een AI als verteller. Je begint met een interview, wordt wakker op de laatste dag voor een inval in Nederland en bouwt met je keuzes talenten, kennis en macht op. Spelers delen één wereld maar weten niet hetzelfde. Donker scherm met een getekende plek die met het verhaal meeverandert. Ook te vinden als tekstadventure, oorlogsspel of multiplayer RPG.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@500&display=swap">
 <link rel="stylesheet" href="./base.css">
 <link rel="stylesheet" href="./ui/scene.css">
 <link rel="stylesheet" href="./ui/verhaal.css">
 <link rel="stylesheet" href="./ui/personage.css">
-<link rel="stylesheet" href="./ui/wereld.css">
+<link rel="stylesheet" href="./ui/dossier.css">
+<link rel="stylesheet" href="./ui/interview.css">
 </head>
 <body>
 <header id="scene">
   <div id="picture" aria-hidden="true"></div>
-  <div id="place"><p>Kroniek</p><h1 id="sceneTitle">De tafel wordt gedekt</h1></div>
+  <div id="place"><p id="when"></p><h1 id="sceneTitle">Kroniek</h1></div>
 </header>
 <nav id="tabs" aria-label="Onderdelen">
   <button type="button" id="tab-verhaal" data-tab="verhaal" aria-pressed="true">Verhaal</button>
+  <button type="button" id="tab-jij" data-tab="jij" aria-pressed="false">Jij</button>
+  <button type="button" id="tab-dossier" data-tab="dossier" aria-pressed="false">Dossier</button>
   <button type="button" id="tab-groep" data-tab="groep" aria-pressed="false">Groep</button>
-  <button type="button" id="tab-wereld" data-tab="wereld" aria-pressed="false">Wereld</button>
 </nav>
 <main data-tab="verhaal">
   <section id="verhaal" aria-label="Verhaal"></section>
+  <section id="jij" aria-label="Jij"></section>
+  <section id="dossier" aria-label="Dossier"></section>
   <section id="groep" aria-label="Groep"></section>
-  <section id="wereld" aria-label="Wereld"></section>
 </main>
 <p id="notice" role="status" hidden></p>
 <footer id="bar"></footer>
+<div id="interview"><p class="stil">Verbinding maken…</p></div>
 <script type="module" src="./main.js"></script>
 </body>
 </html>

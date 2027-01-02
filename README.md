@@ -1,6 +1,6 @@
 # Kroniek
 
-Een fantasy-rollenspel voor een groep, met een AI als dungeonmaster. Spelers handelen, gooien een d20 en voegen zelf plekken, figuren en legendes toe aan de wereld.
+Een rollenspel voor een vriendengroep, met een AI als verteller. Het begint één dag voor een inval in Nederland. Iedereen heeft een eigen verhaal in dezelfde wereld, en niemand weet hetzelfde.
 
 Kroniek is een werktitel.
 
@@ -11,7 +11,7 @@ Vereist Node 22 of nieuwer.
     npm install
     npm run dev
 
-Open http://localhost:3000. Open een tweede browser voor een tweede speler. Zonder API-sleutel speelt een vaste proef-DM mee. Voor de echte: kopieer `.env.example` naar `.env` en vul `ANTHROPIC_API_KEY` in.
+Open http://localhost:3000. Open een tweede browser voor een tweede speler. Zonder API-sleutel speelt een vaste proefverteller mee. Voor de echte: kopieer `.env.example` naar `.env` en vul `ANTHROPIC_API_KEY` in.
 
 ## Repo inrichten
 
