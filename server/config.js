@@ -6,6 +6,7 @@ const num = (v, d) => (Number.isFinite(Number(v)) && v !== undefined && v !== ''
 export const config = {
   port: num(env.PORT, 3000),
   dataDir: env.DATA_DIR || './data',
+  databaseUrl: env.DATABASE_URL || '',
   secret: env.SESSION_SECRET || randomBytes(32).toString('hex'),
   inviteCode: env.INVITE_CODE || '',
   apiKey: env.ANTHROPIC_API_KEY || '',

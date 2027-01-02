@@ -1,5 +1,4 @@
 [
- {"title": "Tafels blijvend bewaren in Postgres", "areas": ["opslag", "server", "werkwijze"], "goal": "Werelden overleven een herstart van de gratis host.", "done": ["Keuze via DATABASE_URL, anders bestanden", "Beide varianten halen dezelfde opslagtest", "render.yaml en .env.example bijgewerkt"]},
  {"title": "DM krijgt een samenvatting van het oudere verhaal", "areas": ["dungeonmaster", "engine"], "goal": "Na tientallen beurten weet de dungeonmaster nog wat er in het begin gebeurde.", "done": ["Toestand heeft een recap, oude tafels laden zonder fout", "Recap wordt bijgewerkt voordat regels uit het log vallen", "Prompt blijft binnen een vaste grootte"]},
  {"title": "Browsertest in CI", "areas": ["werkwijze"], "goal": "Twee spelers spelen automatisch een zet voordat iets naar main gaat.", "done": ["Draait met de proef-DM", "Telefoon- en desktopbreedte", "Onder twee minuten"]}
 ]

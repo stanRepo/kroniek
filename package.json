@@ -11,5 +11,5 @@
     "work": "node scripts/work.mjs",
     "scope": "node scripts/check-scope.mjs"
   },
-  "dependencies": { "ws": "8.21.3" }
+  "dependencies": { "postgres": "4.1.1", "ws": "8.21.3" }
 }

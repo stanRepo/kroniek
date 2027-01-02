@@ -20,9 +20,18 @@ Open http://localhost:3000. Open een tweede browser voor een tweede speler. Zond
 
 ## Gameserver online zetten
 
-Kies in Render voor New, Blueprint, en wijs deze repo aan. Render leest `render.yaml` en vraagt om `ANTHROPIC_API_KEY` en `INVITE_CODE`. Vul een uitnodigingscode in, anders kan iedereen met de link op jouw sleutel spelen. Daarna komt elke merge naar `main` online zodra de tests slagen.
+Kies in Render voor New, Blueprint, en wijs deze repo aan. Render leest `render.yaml` en vraagt om `ANTHROPIC_API_KEY`, `DATABASE_URL` en `INVITE_CODE`. Vul een uitnodigingscode in, anders kan iedereen met de link op jouw sleutel spelen. Daarna komt elke merge naar `main` online zodra de tests slagen.
 
-Op het gratis pakket valt de server na een kwartier stilte in slaap en gaan tafels dan verloren. Het eerste punt op de backlog lost dat laatste op.
+Op het gratis pakket valt de server na een kwartier stilte in slaap. Zonder `DATABASE_URL` gaan werelden dan verloren.
+
+### Werelden bewaren
+
+1. Maak een Postgres-database, bijvoorbeeld een gratis project bij Neon in Frankfurt. De gratis database van Render zelf vervalt na 30 dagen, te kort voor een spel van maanden.
+2. Kopieer het verbindingsadres (`postgres://...?sslmode=require`).
+3. Zet het in Render bij Environment als `DATABASE_URL`. Bestond de service al, voeg de variabele dan zelf toe.
+4. Open `/health` op de server. Daar hoort `"storage":"postgres"` te staan.
+
+De tabel `werelden` ontstaat vanzelf. Is de database onbereikbaar, dan start de server niet.
 
 ## Meebouwen
 

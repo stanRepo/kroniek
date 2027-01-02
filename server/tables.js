@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { apply, decide } from '../shared/engine/engine.js';
 import { answer, giveUp } from '../shared/engine/ask.js';
 import { newWorld, RuleError } from '../shared/engine/state.js';
+import { CONFLICT } from './storage/index.js';
 
 /** Alle werelden in het geheugen. De server is de enige die de toestand wijzigt. */
 export function createTables({ storage, dm, maxTables }) {
@@ -21,16 +22,26 @@ export function createTables({ storage, dm, maxTables }) {
     let state = (await storage.load(code)) ?? newWorld(code);
     // Een openstaande AI-vraag overleeft geen herstart: punt terug, of de geschreven quest.
     for (const id of Object.keys(state.players)) state = apply(state, giveUp(state, id));
+    // Luisteraars krijgen elke nieuwe toestand, of null als deze tafel vervalt en opnieuw geopend moet worden.
     const listeners = new Set(), running = new Set();
+    let gone = false;
+    const saveFailed = (e) => {
+      console.error('Opslaan mislukt', code, e);
+      if (e.code !== CONFLICT || gone) return;
+      gone = true;
+      tables.delete(code);
+      for (const l of listeners) l(null);
+    };
     const table = {
       listeners,
       read: () => state,
       transact(fn) {
+        if (gone) throw new RuleError('De wereld wordt opnieuw geladen.');
         const events = fn(state);
         if (events.length) {
           state = apply(state, events);
           for (const l of listeners) l(state);
-          storage.save(code, state).catch((e) => console.error('Opslaan mislukt', code, e));
+          storage.save(code, state).catch(saveFailed);
         }
         return state;
       },
